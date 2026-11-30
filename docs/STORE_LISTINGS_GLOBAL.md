@@ -6,7 +6,7 @@ Ready-to-paste ASO copy for **PrayerBar** in Microsoft Partner Center.
 
 ## 1. English (`en-US` / Global Primary)
 
-- **App Title:** `PrayerBar: Prayer Times & Adhan`
+- **App Title:** `PrayerBar - Prayer Times, Adhan & Qibla`
 - **Short Description:** `Windows 10 & 11 taskbar prayer times countdown, customizable Adhan alerts, Qibla compass, and Monthly/Ramadan Imsakiye — ad-free and offline-ready.`
 - **Search Keywords (7 max):** `prayer times,adhan,azan,athan,salah,namaz,muslim`
 - **Description:**
@@ -30,7 +30,7 @@ Ready-to-paste ASO copy for **PrayerBar** in Microsoft Partner Center.
 
 ## 2. Türkçe (`tr-TR`)
 
-- **Uygulama Başlığı:** `PrayerBar: Namaz Vakitleri ve Ezan`
+- **Uygulama Başlığı:** `PrayerBar - Ezan Vakti, Namaz Vakti ve İmsakiye`
 - **Kısa Açıklama:** `Windows görev çubuğunda canlı namaz vakti sayacı, ezan sesiyle bildirim, Ramazan İftar/Sahur takibi, Kıble pusulası ve Aylık İmsakiye.`
 - **Anahtar Kelimeler:** `namaz vakitleri,ezan,imsakiye,diyanet,ramazan,iftar,kıble`
 - **Açıklama:**
@@ -54,7 +54,7 @@ Ready-to-paste ASO copy for **PrayerBar** in Microsoft Partner Center.
 
 ## 3. العربية (`ar-SA`)
 
-- **اسم التطبيق:** `PrayerBar: مواقيت الصلاة والأذان`
+- **اسم التطبيق:** `PrayerBar - مواقيت الصلاة والأذان والقبلة`
 - **وصف قصير:** `مواقيت الصلاة والأذان مباشرة على شريط مهام ويندوز، مع تذكير قبل الصلاة وبوصلة القبلة وإمساكية رمضان — بدون إعلانات.`
 - **الكلمات المفتاحية:** `مواقيت الصلاة,أذان,صلاة,القبلة,رمضان,إمساكية,مسلم`
 - **الوصف:**
@@ -66,7 +66,7 @@ Ready-to-paste ASO copy for **PrayerBar** in Microsoft Partner Center.
 
 ## 4. Deutsch (`de-DE`)
 
-- **App-Titel:** `PrayerBar: Gebetszeiten & Adhan`
+- **App-Titel:** `PrayerBar - Gebetszeiten, Adhan & Qibla`
 - **Kurzbeschreibung:** `Gebetszeiten-Countdown direkt in der Windows-Taskleiste mit Adhan-Erinnerungen, Qibla-Kompass und Monats-/Ramadan-Kalender.`
 - **Schlüsselwörter:** `gebetszeiten,adhan,namaz,islam,qibla,ramadan,diyanet`
 - **Beschreibung:**
@@ -86,7 +86,7 @@ Ready-to-paste ASO copy for **PrayerBar** in Microsoft Partner Center.
 
 ## 5. Français (`fr-FR`)
 
-- **Titre:** `PrayerBar : Horaires de prière & Adhan`
+- **Titre:** `PrayerBar - Horaires de Prière, Adhan & Qibla`
 - **Description courte:** `Horaires de prière dans la barre des tâches Windows avec Adhan, boussole Qibla, calendrier du Ramadan et 23 méthodes (UOIF, MWL…).`
 - **Mots-clés:** `horaires de prière,adhan,salat,prière,qibla,ramadan,uoif`
 - **Description:**
@@ -106,7 +106,7 @@ Ready-to-paste ASO copy for **PrayerBar** in Microsoft Partner Center.
 
 ## 6. Bahasa Indonesia (`id-ID`)
 
-- **Judul Aplikasi:** `PrayerBar: Jadwal Sholat & Adzan`
+- **Judul Aplikasi:** `PrayerBar - Jadwal Sholat, Adzan & Imsakiyah`
 - **Deskripsi Singkat:** `Hitung mundur waktu sholat di taskbar Windows 10 & 11 lengkap dengan pengingat Adzan, kompas Kiblat, dan Imsakiyah Ramadan.`
 - **Kata Kunci:** `jadwal sholat,adzan,waktu sholat,kiblat,imsakiyah,ramadan,kemenag`
 - **Deskripsi:**
@@ -126,7 +126,7 @@ Ready-to-paste ASO copy for **PrayerBar** in Microsoft Partner Center.
 
 ## 7. اردو (`ur-PK`)
 
-- **ایپ کا نام:** `PrayerBar: نماز کے اوقات اور اذان`
+- **ایپ کا نام:** `PrayerBar - نماز کے اوقات، اذان اور قبلہ`
 - **مختصر تفصیل:** `ونڈوز ٹاسک بار پر نماز کی الٹی گنتی، اذان کی یاددہانی، قبلہ کمپاس اور رمضان امساکیہ — اشتہارات کے بغیر اور آف لائن بھی دستیاب۔`
 - **کلیدی الفاظ:** `نماز کے اوقات,اذان,نماز,قبلہ,رمضان,سحری افطار,namaz timings`
 - **تفصیل:**
@@ -145,7 +145,7 @@ Ready-to-paste ASO copy for **PrayerBar** in Microsoft Partner Center.
 
 ## 8. বাংলা (`bn-BD`)
 
-- **অ্যাপের নাম:** `PrayerBar: নামাজের সময়সূচি ও আজান`
+- **অ্যাপের নাম:** `PrayerBar - নামাজের সময়সূচি, আজান ও কিবলা`
 - **সংক্ষিপ্ত বিবরণ:** `উইন্ডোজ টাস্কবারে নামাজের কাউন্টডাউন, আজানের রিমাইন্ডার, কিবলা কম্পাস ও রমজানের ইফতার-সাহরি সময়সূচি — বিজ্ঞাপনমুক্ত।`
 - **কীওয়ার্ড:** `নামাজের সময়,আজান,নামাজ,কিবলা,রমজান,সাহরি ইফতার,prayer time bangladesh`
 - **বর্ণনা:**
@@ -164,7 +164,7 @@ Ready-to-paste ASO copy for **PrayerBar** in Microsoft Partner Center.
 
 ## 9. Bahasa Melayu (`ms-MY`)
 
-- **Nama Aplikasi:** `PrayerBar: Waktu Solat & Azan`
+- **Nama Aplikasi:** `PrayerBar - Waktu Solat, Azan & Kiblat`
 - **Penerangan Ringkas:** `Kiraan detik waktu solat pada bar tugas Windows dengan peringatan Azan, kompas Kiblat dan jadual Imsakiah Ramadan — tanpa iklan.`
 - **Kata Kunci:** `waktu solat,azan,jakim,kiblat,ramadan,imsak,solat`
 - **Penerangan:**
@@ -183,7 +183,7 @@ Ready-to-paste ASO copy for **PrayerBar** in Microsoft Partner Center.
 
 ## 10. فارسی (`fa-IR`)
 
-- **نام برنامه:** `PrayerBar: اوقات شرعی و اذان`
+- **نام برنامه:** `PrayerBar - اوقات شرعی، اذان و قبله‌نما`
 - **توضیح کوتاه:** `شمارش معکوس اوقات نماز در نوار وظیفه ویندوز همراه با پخش اذان، قبله‌نما و جدول ماهانه و رمضان — بدون تبلیغات.`
 - **کلمات کلیدی:** `اوقات شرعی,اذان,نماز,قبله,رمضان,امساکیه,azan`
 - **توضیحات:**
@@ -202,7 +202,7 @@ Ready-to-paste ASO copy for **PrayerBar** in Microsoft Partner Center.
 
 ## 11. Русский (`ru-RU`)
 
-- **Название:** `PrayerBar: Время намаза и азан`
+- **Название:** `PrayerBar - Время намаза, Азан и Кибла`
 - **Краткое описание:** `Обратный отсчёт до намаза на панели задач Windows, уведомления об азане, компас Киблы и расписание Рамадана — без рекламы.`
 - **Ключевые слова:** `время намаза,азан,намаз,кибла,рамадан,ураза,мусульманин`
 - **Описание:**
@@ -221,7 +221,7 @@ Ready-to-paste ASO copy for **PrayerBar** in Microsoft Partner Center.
 
 ## 12. Español (`es-ES`)
 
-- **Título:** `PrayerBar: Horarios de oración y Adhan`
+- **Título:** `PrayerBar - Horarios de Oración, Adhan y Qibla`
 - **Descripción breve:** `Horarios de oración en la barra de tareas de Windows con alertas de Adhan, brújula Qibla y calendario mensual y de Ramadán — sin anuncios.`
 - **Palabras clave:** `horarios de oración,adhan,salat,qibla,ramadán,musulmán,azan`
 - **Descripción:**

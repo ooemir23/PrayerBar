@@ -382,15 +382,15 @@ function Draw-Win11Taskbar {
 $Strings = @{
     en = @{
         s1_title = "Live Prayer Countdown on Your Windows 11 Taskbar"
-        s1_sub   = "Always visible beside your system tray with 0% idle CPU and ~3 MB RAM"
-        s1_pills = @("~3 MB RAM", "0% Idle CPU", "4 Taskbar Positions", "9 Display Styles")
+        s1_sub   = "Always visible beside your clock — ad-free, offline-ready, and gentle on your PC"
+        s1_pills = @("100% Ad-Free", "Works Offline", "4 Taskbar Positions", "9 Display Styles")
         s1_zoom_cap = "Taskbar Preview (Asr in 23 min)"
         s1_band_top = "Asr Prayer"
         s1_band_bot = "in 23 min  15:25"
         s1_badge_p  = "Asr  15:25"
         s1_badge_s  = "23m left"
-        s1_card_t   = "Never Slows Down Your PC"
-        s1_card_l   = @("Uses Only ~3 MB Memory (Zero Lag)", "0% Background CPU & Battery Friendly", "Auto-Mutes During Games & Fullscreen", "9 Taskbar Styles + Custom Text Format")
+        s1_card_t   = "Built for Daily Focus & Peace of Mind"
+        s1_card_l   = @("Adhan & Pre-Prayer Reminders (5-60 min)", "23 Global Methods + Works 100% Offline", "Auto-Mutes During Games & Fullscreen", "Quiet & Battery-Friendly in the Background")
 
         s2_title = "4 Windows 11 Fluent Flyouts & Live Qibla Compass"
         s2_sub   = "Click the taskbar countdown anytime for daily prayer times and instant Qibla bearing"
@@ -444,19 +444,19 @@ $Strings = @{
     }
     tr = @{
         s1_title = T "Windows 11 G\u00f6rev \u00c7ubu\u011funda Canl\u0131 Vakit Sayac\u0131"
-        s1_sub   = T "Saat yan\u0131nda her an g\u00f6r\u00fcn\u00fcr  \u2022  Bo\u015fta %0 CPU  \u2022  Sadece ~3 MB RAM"
-        s1_pills = @("~3 MB RAM", (T "Bo\u015fta %0 CPU"), (T "4 G\u00f6rev \u00c7ubu\u011fu Konumu"), (T "9 G\u00f6r\u00fcn\u00fcm Stili"))
+        s1_sub   = T "Saat yan\u0131nda her an g\u00f6r\u00fcn\u00fcr  \u2022  Reklams\u0131z, \u00e7evrimd\u0131\u015f\u0131 ve bilgisayar\u0131 yormaz"
+        s1_pills = @((T "Reklams\u0131z"), (T "\u0130nternetsiz \u00c7al\u0131\u015f\u0131r"), (T "4 G\u00f6rev \u00c7ubu\u011fu Konumu"), (T "9 G\u00f6r\u00fcn\u00fcm Stili"))
         s1_zoom_cap = T "G\u00f6rev \u00c7ubu\u011fu \u00d6nizlemesi (\u0130kindiye 23 dk)"
         s1_band_top = T "\u0130kindi Vakti"
         s1_band_bot = T "23 dk kald\u0131  \u00b7  15:25"
         s1_badge_p  = T "\u0130kindi \u00b7 15:25"
         s1_badge_s  = T "23 dk kald\u0131"
-        s1_card_t   = T "Bilgisayar\u0131n\u0131z\u0131 Hi\u00e7 Yormaz"
+        s1_card_t   = T "Her Vakit Elinizin Alt\u0131nda"
         s1_card_l   = @(
-            (T "Sadece ~3 MB Bellek (S\u0131f\u0131r Kasma)"),
-            (T "Arka Planda %0 CPU ve Pil Dostu"),
+            (T "Ezan ve Vakit \u00d6ncesi Hat\u0131rlatma (5-60 dk)"),
+            (T "Diyanet + 23 Metot, \u0130nternetsiz \u00c7al\u0131\u015fma"),
             (T "Oyun ve Tam Ekranda Otomatik Sessiz"),
-            (T "9 G\u00f6r\u00fcn\u00fcm Stili + \u00d6zel Metin Bi\u00e7imi")
+            (T "Sistemi Yormayan Pil Dostu Arka Plan")
         )
 
         s2_title = T "4 Fluent A\u00e7\u0131l\u0131r Ekran & Canl\u0131 K\u0131ble Pusulas\u0131"
@@ -565,8 +565,8 @@ function Save-PosterArt720x1080 {
     $fB2.Dispose()
 
     # Bottom Badges
-    Draw-PillRowCentered -G $g -Items @("~3 MB RAM", "23 Methods", "12 Languages") -CenterX ($w / 2) -Y 860 -H 44
-    Draw-PillRowCentered -G $g -Items @("0% Idle CPU", "100% Ad-Free") -CenterX ($w / 2) -Y 922 -H 44
+    Draw-PillRowCentered -G $g -Items @("Works Offline", "23 Methods", "12 Languages") -CenterX ($w / 2) -Y 860 -H 44
+    Draw-PillRowCentered -G $g -Items @("Adhan & Qibla", "100% Ad-Free") -CenterX ($w / 2) -Y 922 -H 44
 
     $g.Dispose()
     $bmp.Save($OutPath, [System.Drawing.Imaging.ImageFormat]::Png)
@@ -593,7 +593,7 @@ function Save-HeroArt1920x1080 {
 
     $pf = New-Font -Size 22 -Weight "Bold"
     $px = 134
-    foreach ($tag in @("~3 MB RAM", "0% Idle CPU", "23 Methods", "12 Languages")) {
+    foreach ($tag in @("Ad-Free", "Works Offline", "23 Methods", "12 Languages")) {
         $pw = Draw-Pill -G $g -Text $tag -Font $pf -X $px -Y 645 -H 48 -BgColor ([System.Drawing.Color]::FromArgb(220, 20, 55, 53)) -BorderColor $C.BorderAccent
         $px += $pw + 14
     }
