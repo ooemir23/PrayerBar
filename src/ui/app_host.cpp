@@ -393,8 +393,8 @@ void AppHost::RefreshTick(bool checkNotifications) {
     PrayerCountdownState state = scheduleService_.ComputeState(now, settings_);
     lastState_ = state;
     hasLastState_ = true;
-    if (bandWindow_) bandWindow_->Update(state, settings_);
     if (trayHost_) trayHost_->Update(state, settings_);
+    if (bandWindow_) bandWindow_->Update(state, settings_);
     PushWidgetUpdate();
     if (checkNotifications) {
         EvaluateNotifications(now, state);
@@ -410,11 +410,17 @@ void AppHost::RefreshBandOnly(bool raiseZOrder) {
 
 void AppHost::SyncWatchdogInterval() {
     if (!hostHwnd_) return;
-    UINT target = AudioPlayer::IsPlaying() ? 2000u : 15000u;
+    UINT target = AudioPlayer::IsPlaying() ? 2000u : 5000u;
     if (target != watchdogIntervalMs_) {
         watchdogIntervalMs_ = target;
         SetTimer(hostHwnd_, kTimerWatchdogId, watchdogIntervalMs_, nullptr);
     }
+}
+
+void AppHost::StartStartupSettleSequence() {
+    if (!hostHwnd_) return;
+    startupSettleStep_ = 0;
+    SetTimer(hostHwnd_, kTimerStartupSettleId, 350, nullptr);
 }
 
 void AppHost::ScheduleNextTickTimer() {
@@ -594,8 +600,11 @@ LRESULT CALLBACK AppHost::HostWndProcStatic(HWND hWnd, UINT msg, WPARAM wParam, 
 LRESULT AppHost::HostWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
     if (taskbarCreatedMsg_ != 0 && msg == taskbarCreatedMsg_) {
         auto state = scheduleService_.ComputeState(ScheduleService::GetCurrentLocalDateTime(), settings_);
+        lastState_ = state;
+        hasLastState_ = true;
         if (trayHost_) trayHost_->RecreateIfNeeded(state, settings_);
         if (bandWindow_) bandWindow_->Update(state, settings_, true);
+        StartStartupSettleSequence();
         return 0;
     }
 
@@ -641,6 +650,19 @@ LRESULT AppHost::HostWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) 
                         }
                     }).detach();
                 }
+            } else if (wParam == kTimerStartupSettleId) {
+                static constexpr UINT kSettleDelaysMs[5] = {350, 1000, 2500, 5000, 10000};
+                auto state = scheduleService_.ComputeState(ScheduleService::GetCurrentLocalDateTime(), settings_);
+                lastState_ = state;
+                hasLastState_ = true;
+                if (trayHost_) trayHost_->Update(state, settings_, false);
+                if (bandWindow_) bandWindow_->Update(state, settings_, false, true);
+                ++startupSettleStep_;
+                if (startupSettleStep_ < 5) {
+                    SetTimer(hWnd, kTimerStartupSettleId, kSettleDelaysMs[startupSettleStep_], nullptr);
+                } else {
+                    KillTimer(hWnd, kTimerStartupSettleId);
+                }
             }
             return 0;
 
@@ -667,7 +689,8 @@ LRESULT AppHost::HostWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) 
                     return 0;
                 }
                 if (mouseMsg == WM_LBUTTONUP) {
-                    RECT anchor = bandWindow_ ? bandWindow_->CurrentRect() : FallbackAnchorNearCursor();
+                    RECT anchor = bandWindow_ ? bandWindow_->CurrentRect() : RECT{};
+                    if (IsRectEmpty(&anchor)) anchor = FallbackAnchorNearCursor();
                     ToggleFlyout(anchor);
                 }
             } else if (mouseMsg == WM_RBUTTONUP) {
@@ -682,9 +705,12 @@ LRESULT AppHost::HostWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) 
             if (settingsWindow_) settingsWindow_->OpenOrFocus(static_cast<int>(wParam));
             return 0;
 
-        case kMsgShowFlyout:
-            ToggleFlyout(bandWindow_ ? bandWindow_->CurrentRect() : FallbackAnchorNearCursor());
+        case kMsgShowFlyout: {
+            RECT anchor = bandWindow_ ? bandWindow_->CurrentRect() : RECT{};
+            if (IsRectEmpty(&anchor)) anchor = FallbackAnchorNearCursor();
+            ToggleFlyout(anchor);
             return 0;
+        }
 
         case kMsgAutoLocationDetected: {
             auto* detected = reinterpret_cast<DetectedLocationResult*>(lParam);
@@ -752,14 +778,21 @@ LRESULT AppHost::HostWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) 
             if (wParam == PBT_APMRESUMEAUTOMATIC || wParam == PBT_APMSUSPEND || wParam == PBT_APMPOWERSTATUSCHANGE) {
                 RefreshTick(false);
                 ScheduleNextTickTimer();
-                if (wParam == PBT_APMRESUMEAUTOMATIC && settings_.autoDetectLocation && autoLocRetryCount_ > 0) {
-                    StartAutomaticLocationDetection();
+                if (wParam == PBT_APMRESUMEAUTOMATIC) {
+                    StartStartupSettleSequence();
+                    if (settings_.autoDetectLocation && autoLocRetryCount_ > 0) {
+                        StartAutomaticLocationDetection();
+                    }
                 }
             }
             return TRUE;
 
         case WM_HOTKEY:
-            if (wParam == kHotkeyId) ToggleFlyout(bandWindow_ ? bandWindow_->CurrentRect() : FallbackAnchorNearCursor());
+            if (wParam == kHotkeyId) {
+                RECT anchor = bandWindow_ ? bandWindow_->CurrentRect() : RECT{};
+                if (IsRectEmpty(&anchor)) anchor = FallbackAnchorNearCursor();
+                ToggleFlyout(anchor);
+            }
             return 0;
 
         case WM_TIMECHANGE: {

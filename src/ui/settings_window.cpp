@@ -1186,7 +1186,7 @@ void SettingsWindow::PopulateAllValues() {
     // Tab 4
     std::vector<std::pair<int, std::wstring>> langItems;
     for (int i = 0; i <= 12; ++i) {
-        langItems.emplace_back(i, GetLanguageDisplayName(static_cast<AppLanguage>(i)));
+        langItems.emplace_back(i, GetLanguageDisplayName(static_cast<AppLanguage>(i), lang));
     }
     fillCombo(langCombo_, langItems);
     SetComboSelectionByData(langCombo_, static_cast<int>(settings_.language));

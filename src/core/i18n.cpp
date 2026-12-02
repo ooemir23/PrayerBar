@@ -638,10 +638,12 @@ constexpr LangRow kUiStrings[] = {
     // SidebarDonateNote
     {L"\u2615 Bir kahve ısmarlayarak uygulamayı geliştirmeme destek olabilirsiniz \u2665", L"\u2615 Buy me a coffee to help keep this app growing \u2665", L"\u2615 ادعمنا بفنجان قهوة لمواصلة تطوير التطبيق \u2665", L"\u2615 Spendiere mir einen Kaffee für die Weiterentwicklung \u2665", L"\u2615 Offrez-moi un café pour faire évoluer l'app \u2665", L"\u2615 Traktir saya kopi agar aplikasi ini terus berkembang \u2665", L"\u2615 ایک کافی کے ساتھ ایپ کی ترقی میں میرا ساتھ دیں \u2665", L"\u2615 এক কাপ কফি দিয়ে অ্যাপটির উন্নয়নে সহায়তা করুন \u2665", L"\u2615 Belanja saya kopi untuk bantu kembangkan aplikasi ini \u2665", L"\u2615 با یک قهوه از توسعه این برنامه حمایت کنید \u2665", L"\u2615 Угостите кофе, чтобы помочь развитию приложения \u2665", L"\u2615 Invítame a un café para seguir mejorando la app \u2665"},
     // SidebarFeedback
-    {L"Tavsiye & Sorun Bildir", L"Suggest & Report", L"اقتراح وإبلاغ", L"Vorschlag & Melden", L"Suggérer & Signaler", L"Saran & Laporkan", L"تجویز اور شکایت", L"পরামর্শ ও রিপোর্ট", L"Cadang & Lapor", L"پیشنهاد و گزارش", L"Идея и проблема", L"Sugerir y reportar"}
+    {L"Tavsiye & Sorun Bildir", L"Suggest & Report", L"اقتراح وإبلاغ", L"Vorschlag & Melden", L"Suggérer & Signaler", L"Saran & Laporkan", L"تجویز اور شکایت", L"পরামর্শ ও রিপোর্ট", L"Cadang & Lapor", L"پیشنهاد و گزارش", L"Идея и проблема", L"Sugerir y reportar"},
+    // LangSystemAuto
+    {L"Sistem Dili (Otomatik)", L"System Language (Auto)", L"لغة النظام (تلقائي)", L"Systemsprache (Automatisch)", L"Langue du système (Auto)", L"Bahasa Sistem (Otomatis)", L"سسٹم کی زبان (خودکار)", L"সিস্টেমের ভাষা (স্বয়ংক্রিয়)", L"Bahasa Sistem (Automatik)", L"زبان سیستم (خودکار)", L"Язык системы (Авто)", L"Idioma del sistema (Automático)"}
 };
 
-static_assert(sizeof(kUiStrings) / sizeof(kUiStrings[0]) == static_cast<size_t>(StrId::SidebarFeedback) + 1, "kUiStrings mismatch");
+static_assert(sizeof(kUiStrings) / sizeof(kUiStrings[0]) == static_cast<size_t>(StrId::LangSystemAuto) + 1, "kUiStrings mismatch");
 
 constexpr std::array<LangRow, 6> kPrayerNames = {{
     {L"İmsak",  L"Fajr",    L"الفجر",   L"Fadschr",  L"Fajr",    L"Subuh", L"فجر", L"ফজর", L"Subuh", L"صبح", L"Фаджр", L"Fajr"},
@@ -694,9 +696,9 @@ bool IsRtlLanguage(AppLanguage lang) {
     return eff == AppLanguage::Arabic || eff == AppLanguage::Urdu || eff == AppLanguage::Persian;
 }
 
-const wchar_t* GetLanguageDisplayName(AppLanguage lang) {
+const wchar_t* GetLanguageDisplayName(AppLanguage lang, AppLanguage uiLang) {
     switch (lang) {
-        case AppLanguage::Auto:       return L"Sistem Dili (Otomatik / Auto)";
+        case AppLanguage::Auto:       return Tr(uiLang, StrId::LangSystemAuto);
         case AppLanguage::Turkish:    return L"Türkçe";
         case AppLanguage::English:    return L"English";
         case AppLanguage::Arabic:     return L"العربية (Arabic)";

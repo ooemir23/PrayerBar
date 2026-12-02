@@ -29,6 +29,8 @@ public:
     static std::wstring MapIanaToWindowsTimeZone(std::string_view iana);
     static std::optional<DetectedLocationResult> ParseIpGeoResponse(std::string_view providerKey, std::string_view jsonBody);
     static std::optional<DetectedLocationResult> ParseReverseGeoResponse(double lat, double lon, std::string_view jsonBody);
+    static std::optional<DetectedLocationResult> SelectBestIpLocation(
+        const std::vector<DetectedLocationResult>& candidates, std::wstring_view systemTimeZoneId);
     static std::optional<DetectedLocationResult> DetectCurrentLocation();
     static std::vector<CityLocation> SearchWorldwideCities(std::wstring_view query);
     static LocalDateTime GetCurrentLocalDateTime();

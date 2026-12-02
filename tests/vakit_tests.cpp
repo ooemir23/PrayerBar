@@ -310,7 +310,14 @@ int TestMultiLanguageHijriAndRamadan() {
         CHECK(GetDefaultPrayerShortCode(PrayerKind::Ikindi, lang)[0] != L'\0');
         CHECK(!FormatHijriDateLocalized({2026, 11, 21}, lang).empty());
         CHECK(!FormatQiblaLabelLocalized(41.0082, 28.9784, lang).empty());
+        std::wstring autoName = GetLanguageDisplayName(AppLanguage::Auto, lang);
+        CHECK(!autoName.empty());
+        if (lang != AppLanguage::Turkish) {
+            CHECK(autoName != GetLanguageDisplayName(AppLanguage::Auto, AppLanguage::Turkish));
+        }
     }
+    CHECK(std::wstring(GetLanguageDisplayName(AppLanguage::Auto, AppLanguage::English)) == L"System Language (Auto)");
+    CHECK(std::wstring(GetLanguageDisplayName(AppLanguage::Auto, AppLanguage::Turkish)) == L"Sistem Dili (Otomatik)");
 
     AppLanguage autoLang = ResolveEffectiveLanguage(AppLanguage::Auto);
     CHECK(static_cast<int>(autoLang) >= 1 && static_cast<int>(autoLang) <= 12);
@@ -823,6 +830,43 @@ int TestWorldwideTimeZonesAndLocationParsers() {
         CHECK(revFallback->cityId == L"vienna");
         CHECK(revFallback->cityName == L"Innere Stadt");
         CHECK(revFallback->countryCode == L"AT");
+    }
+
+    // 4. IP location selection with Windows system timezone cross-check (Adelaide vs Sydney)
+    {
+        auto sydney = ScheduleService::ParseIpGeoResponse(
+            "ipwho",
+            R"({"success":true,"city":"Sydney","country":"Australia","country_code":"AU","latitude":-33.8688,"longitude":151.2093,"timezone":{"id":"Australia/Sydney"}})");
+        auto adelaide = ScheduleService::ParseIpGeoResponse(
+            "ipapi",
+            R"({"city":"Adelaide","country_name":"Australia","country_code":"AU","latitude":-34.9285,"longitude":138.6007,"timezone":"Australia/Adelaide"})");
+        auto berlin = ScheduleService::ParseIpGeoResponse(
+            "ipwho",
+            R"({"success":true,"city":"Berlin","country":"Germany","country_code":"DE","latitude":52.52,"longitude":13.405,"timezone":{"id":"Europe/Berlin"}})");
+        CHECK(sydney.has_value() && adelaide.has_value() && berlin.has_value());
+
+        // 1) Provider 1 = Sydney, Provider 2 = Adelaide, sysTz = Adelaide -> picks Adelaide
+        auto pick1 = ScheduleService::SelectBestIpLocation({*sydney, *adelaide}, L"Cen. Australia Standard Time");
+        CHECK(pick1.has_value() && pick1->cityId == L"adelaide");
+        CHECK(pick1->timeZoneId == L"Cen. Australia Standard Time");
+
+        // 2) Only Sydney returned, sysTz = Adelaide -> refines to unique AU city (Adelaide)
+        auto pick2 = ScheduleService::SelectBestIpLocation({*sydney}, L"Cen. Australia Standard Time");
+        CHECK(pick2.has_value() && pick2->cityId == L"adelaide");
+        CHECK(pick2->timeZoneId == L"Cen. Australia Standard Time");
+        CHECK(pick2->recommendedMethod == CalculationMethod::MWL);
+
+        // 3) Only Sydney returned, sysTz = Sydney -> keeps Sydney
+        auto pick3 = ScheduleService::SelectBestIpLocation({*sydney}, L"AUS Eastern Standard Time");
+        CHECK(pick3.has_value() && pick3->cityId == L"sydney");
+
+        // 4) Cross-country VPN: Berlin (DE) with Turkey timezone -> keeps Berlin
+        auto pick4 = ScheduleService::SelectBestIpLocation({*berlin}, L"Turkey Standard Time");
+        CHECK(pick4.has_value() && pick4->cityId == L"berlin");
+
+        // 5) Ambiguous same-country timezone: Adelaide with AUS Eastern (3 AU cities) -> keeps Adelaide
+        auto pick5 = ScheduleService::SelectBestIpLocation({*adelaide}, L"AUS Eastern Standard Time");
+        CHECK(pick5.has_value() && pick5->cityId == L"adelaide");
     }
 
     ++g_passed;

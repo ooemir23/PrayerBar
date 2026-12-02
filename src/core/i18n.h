@@ -300,12 +300,13 @@ enum class StrId : int {
     ChkTrayMin99,
     SidebarDonate,
     SidebarDonateNote,
-    SidebarFeedback
+    SidebarFeedback,
+    LangSystemAuto
 };
 
 AppLanguage ResolveEffectiveLanguage(AppLanguage configured);
 bool IsRtlLanguage(AppLanguage lang);
-const wchar_t* GetLanguageDisplayName(AppLanguage lang);
+const wchar_t* GetLanguageDisplayName(AppLanguage lang, AppLanguage uiLang = AppLanguage::Auto);
 const wchar_t* Tr(AppLanguage lang, StrId id);
 
 const wchar_t* GetDefaultPrayerName(PrayerKind kind, AppLanguage lang);

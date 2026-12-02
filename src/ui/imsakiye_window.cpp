@@ -27,10 +27,6 @@ constexpr int kHeaderDipY = 86;
 constexpr int kFooterDipH = 36;
 constexpr int kRowDipH = 27;
 
-uint32_t WithAlpha(uint8_t alpha, uint32_t argb) {
-    return (static_cast<uint32_t>(alpha) << 24) | (argb & 0x00FFFFFFu);
-}
-
 std::wstring HtmlEscape(std::wstring_view s) {
     std::wstring out;
     out.reserve(s.size() + 16);

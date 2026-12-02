@@ -167,6 +167,18 @@ std::wstring GetSystemTimeZoneId() {
     return tz.TimeZoneKeyName;
 }
 
+bool EqualsIgnoreCase(std::wstring_view a, std::wstring_view b) {
+    if (a.size() != b.size()) return false;
+    for (size_t i = 0; i < a.size(); ++i) {
+        wchar_t ca = a[i];
+        wchar_t cb = b[i];
+        if (ca >= L'A' && ca <= L'Z') ca = static_cast<wchar_t>(ca - L'A' + L'a');
+        if (cb >= L'A' && cb <= L'Z') cb = static_cast<wchar_t>(cb - L'A' + L'a');
+        if (ca != cb) return false;
+    }
+    return true;
+}
+
 std::wstring GetSystemRegionCountryCode() {
     using GetGeoNameFn = int(WINAPI*)(LPWSTR, int);
     HMODULE k32 = GetModuleHandleW(L"kernel32.dll");
@@ -435,12 +447,12 @@ std::optional<WindowsLocationFix> TryGetWinRtGeolocation() {
 
         int32_t locStatus = 0;
         if (SUCCEEDED(geolocator->lpVtbl->get_LocationStatus(geolocator, &locStatus))) {
-            // 2 = Disabled, 5 = NotAvailable
-            if (locStatus == 2 || locStatus == 5) break;
+            // PositionStatus: 0=Ready, 1=Initializing, 2=NoData (cold start before first fix), 3=Disabled, 5=NotAvailable
+            if (locStatus == 3 || locStatus == 5) break;
         }
 
         constexpr int64_t kMaxAge100Ns = 15LL * 60LL * 10000000LL;
-        constexpr int64_t kTimeout100Ns = 5LL * 10000000LL;
+        constexpr int64_t kTimeout100Ns = 10LL * 10000000LL;
         if (FAILED(geolocator->lpVtbl->GetGeopositionAsyncWithAgeAndTimeout(geolocator, kMaxAge100Ns, kTimeout100Ns, &op)) || !op) {
             break;
         }
@@ -450,7 +462,7 @@ std::optional<WindowsLocationFix> TryGetWinRtGeolocation() {
         }
 
         int32_t asyncStatus = 0;
-        for (int waitedMs = 0; waitedMs < 6000; waitedMs += 25) {
+        for (int waitedMs = 0; waitedMs < 11000; waitedMs += 25) {
             if (FAILED(asyncInfo->lpVtbl->get_Status(asyncInfo, &asyncStatus)) || asyncStatus != 0) {
                 break;
             }
@@ -1198,6 +1210,49 @@ std::optional<DetectedLocationResult> ScheduleService::ParseIpGeoResponse(std::s
     return std::nullopt;
 }
 
+std::optional<DetectedLocationResult> ScheduleService::SelectBestIpLocation(
+    const std::vector<DetectedLocationResult>& candidates, std::wstring_view systemTimeZoneId) {
+
+    if (candidates.empty()) return std::nullopt;
+
+    if (!systemTimeZoneId.empty()) {
+        for (const auto& c : candidates) {
+            if (!c.timeZoneId.empty() && EqualsIgnoreCase(c.timeZoneId, systemTimeZoneId)) {
+                return c;
+            }
+        }
+
+        const auto& primary = candidates[0];
+        if (!primary.countryCode.empty()) {
+            const CityLocation* uniqueMatch = nullptr;
+            int matchCount = 0;
+            for (const auto& city : GetAllCities()) {
+                if (EqualsIgnoreCase(city.countryCode, primary.countryCode) &&
+                    EqualsIgnoreCase(city.timeZoneId, systemTimeZoneId)) {
+                    uniqueMatch = &city;
+                    ++matchCount;
+                    if (matchCount > 1) break;
+                }
+            }
+            if (matchCount == 1 && uniqueMatch) {
+                DetectedLocationResult refined;
+                refined.cityId = uniqueMatch->id;
+                refined.cityName = uniqueMatch->name;
+                refined.countryName = uniqueMatch->country;
+                refined.countryCode = uniqueMatch->countryCode;
+                refined.latitude = uniqueMatch->latitude;
+                refined.longitude = uniqueMatch->longitude;
+                refined.timeZoneId = uniqueMatch->timeZoneId;
+                refined.recommendedMethod = GetRecommendedMethodForCountry(uniqueMatch->countryCode);
+                refined.sourceLabel = primary.sourceLabel;
+                return refined;
+            }
+        }
+    }
+
+    return candidates[0];
+}
+
 std::optional<DetectedLocationResult> ScheduleService::DetectCurrentLocation() {
     auto windowsFix = GetWindowsLocationCoordinates();
     if (windowsFix) {
@@ -1273,15 +1328,21 @@ std::optional<DetectedLocationResult> ScheduleService::DetectCurrentLocation() {
         {"geojs",     L"get.geojs.io",     L"/v1/ip/geo.json"}
     };
 
+    const std::wstring sysTz = GetSystemTimeZoneId();
+    std::vector<DetectedLocationResult> ipCandidates;
+
     for (const auto& p : kProviders) {
         if (auto body = WinHttpGetUtf8(p.host, p.path, true, 5000)) {
             if (auto parsed = ParseIpGeoResponse(p.key, *body)) {
-                return parsed;
+                if (sysTz.empty() || EqualsIgnoreCase(parsed->timeZoneId, sysTz)) {
+                    return parsed;
+                }
+                ipCandidates.push_back(std::move(*parsed));
             }
         }
     }
 
-    return std::nullopt;
+    return SelectBestIpLocation(ipCandidates, sysTz);
 }
 
 std::vector<CityLocation> ScheduleService::SearchWorldwideCities(std::wstring_view query) {
