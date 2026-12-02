@@ -16,7 +16,7 @@
     <img src="https://img.shields.io/badge/Visit-Website-0F766E?style=for-the-badge&logo=microsoftedge&logoColor=white" alt="Visit Website" />
   </a>
   <a href="https://github.com/ooemir23/PrayerBar/releases">
-    <img src="https://img.shields.io/badge/v2.4.6.0-Releases-1E293B?style=for-the-badge&logo=github&logoColor=white" alt="v2.4.6.0 Releases" />
+    <img src="https://img.shields.io/badge/v2.4.7.0-Releases-1E293B?style=for-the-badge&logo=github&logoColor=white" alt="v2.4.7.0 Releases" />
   </a>
 </p>
 
@@ -169,7 +169,7 @@ Windows 10/11 görev çubuğunda her an görebileceğiniz modern namaz vakitleri
 
 ---
 
-## What's New in v2.4.6.0
+## What's New in v2.4.7.0
 
 - **Worldwide Automatic Location Detection:** Uses Windows Location with reverse geocoding, multi-provider HTTPS IP fallback, universal timezone mapping, startup retry backoff, and automatic timezone-change updates.
 - **Seamless Microsoft Store Updates & Relaunch:** Cleanly handles Store updates in the background with automatic relaunch and reliable Windows startup across version upgrades.

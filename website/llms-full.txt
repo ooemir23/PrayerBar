@@ -1,4 +1,4 @@
-# PrayerBar — Complete Technical & Feature Knowledge Base (v2.4.6.0)
+# PrayerBar — Complete Technical & Feature Knowledge Base (v2.4.7.0)
 
 > PrayerBar is a native Windows 10 and Windows 11 (x64) desktop application for live prayer times (Salah / Namaz), Adhan (Ezan / Azan) notifications, Ramadan Imsakiye, and Qibla direction. Developed by OOE CO, it is free forever for core features, contains zero ads and zero telemetry, works 100% offline, and is distributed via Microsoft Store (https://apps.microsoft.com/detail/9MSQBZTPGWX6) and open-source on GitHub (https://github.com/ooemir23/PrayerBar).
 
@@ -23,7 +23,7 @@
 
 ## 2. Verifiable Technical Specifications
 
-- **Current Version:** v2.4.6.0
+- **Current Version:** v2.4.7.0
 - **Supported OS:** Windows 10, Windows 11 (x64)
 - **Implementation:** Native C++20 and Win32 / GDI+ / Windows Runtime APIs (no Electron, no Chromium, no background browser process)
 - **Taskbar Integration:** 4 dock positions (near system tray, far right, center, left), `-500..+500 px` fine offset, 9 display styles, Light/Dark & Windows accent sync, plus Windows 11 Widgets Board (`Win+W`)
