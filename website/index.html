@@ -1735,7 +1735,7 @@
         <a class="seo-chip" href="/ezan-vakti-programi" style="font-weight:600;color:var(--accent)">Bilgisayar Ezan Programı →</a>
         <a class="seo-chip" href="/namaz-vakitleri" style="font-weight:600;color:var(--accent)">Tüm 81 İl →</a>
       </div>
-      <div class="seo-chips">
+      <div class="seo-chips" style="margin-bottom:14px">
         <a class="seo-chip" href="/prayer-times/london">London Prayer Times</a>
         <a class="seo-chip" href="/prayer-times/berlin">Berlin Prayer Times</a>
         <a class="seo-chip" href="/prayer-times/paris">Paris Prayer Times</a>
@@ -1746,6 +1746,20 @@
         <a class="seo-chip" href="/prayer-times/dubai">Dubai Prayer Times</a>
         <a class="seo-chip" href="/windows-prayer-times-app" style="font-weight:600;color:var(--accent)">Windows Prayer Times App (EN) →</a>
         <a class="seo-chip" href="/prayer-times" style="font-weight:600;color:var(--accent)">All World Cities →</a>
+      </div>
+      <div class="seo-chips" aria-label="PrayerBar 12 Languages">
+        <a class="seo-chip" href="/ezan-vakti-programi" hreflang="tr" lang="tr">Türkçe</a>
+        <a class="seo-chip" href="/windows-prayer-times-app" hreflang="en" lang="en">English</a>
+        <a class="seo-chip" href="/ar/windows-prayer-times" hreflang="ar" lang="ar">العربية</a>
+        <a class="seo-chip" href="/de/gebetszeiten-windows" hreflang="de" lang="de">Deutsch</a>
+        <a class="seo-chip" href="/fr/horaires-priere-windows" hreflang="fr" lang="fr">Français</a>
+        <a class="seo-chip" href="/id/jadwal-sholat-windows" hreflang="id" lang="id">Bahasa Indonesia</a>
+        <a class="seo-chip" href="/ru/vremya-namaza-windows" hreflang="ru" lang="ru">Русский</a>
+        <a class="seo-chip" href="/ms/waktu-solat-windows" hreflang="ms" lang="ms">Bahasa Melayu</a>
+        <a class="seo-chip" href="/ur/namaz-times-windows" hreflang="ur" lang="ur">اردو</a>
+        <a class="seo-chip" href="/bn/namaz-time-windows" hreflang="bn" lang="bn">বাংলা</a>
+        <a class="seo-chip" href="/fa/oghat-sharei-windows" hreflang="fa" lang="fa">فارسی</a>
+        <a class="seo-chip" href="/es/horarios-oracion-windows" hreflang="es" lang="es">Español</a>
       </div>
     </section>
 
@@ -2386,9 +2400,17 @@
       if (navCityHub) {
         navCityHub.setAttribute("href", state.lang === "tr" ? "/namaz-vakitleri" : "/prayer-times");
       }
+      const navProgramMap = {
+        tr: "/ezan-vakti-programi",
+        en: "/windows-prayer-times-app",
+        ar: "/ar/windows-prayer-times",
+        de: "/de/gebetszeiten-windows",
+        fr: "/fr/horaires-priere-windows",
+        id: "/id/jadwal-sholat-windows"
+      };
       const navProgramLink = $("navProgramLink");
       if (navProgramLink) {
-        navProgramLink.setAttribute("href", state.lang === "tr" ? "/ezan-vakti-programi" : "/windows-prayer-times-app");
+        navProgramLink.setAttribute("href", navProgramMap[state.lang] || "/windows-prayer-times-app");
       }
       const d = dict();
       document.querySelectorAll("[data-i18n]").forEach(el => {

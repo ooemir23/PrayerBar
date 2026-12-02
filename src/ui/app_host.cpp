@@ -32,6 +32,7 @@ constexpr UINT_PTR kTimerAutoMemId = 3;
 constexpr UINT_PTR kTimerTrayNotifCleanupId = 4;
 constexpr UINT_PTR kTimerAutoLocRetryId = 5;
 constexpr UINT_PTR kTimerStoreUpdateCheckId = 6;
+constexpr UINT_PTR kTimerStartupSettleId = 7;
 
 RECT FallbackAnchorNearCursor() {
     POINT pt{};
@@ -67,6 +68,7 @@ AppHost::~AppHost() {
         KillTimer(hostHwnd_, kTimerTrayNotifCleanupId);
         KillTimer(hostHwnd_, kTimerAutoLocRetryId);
         KillTimer(hostHwnd_, kTimerStoreUpdateCheckId);
+        KillTimer(hostHwnd_, kTimerStartupSettleId);
         DestroyWindow(hostHwnd_);
         hostHwnd_ = nullptr;
     }
@@ -233,11 +235,12 @@ int AppHost::Run() {
     ApplyHotkey();
     CheckTimeZoneChange();
     RefreshTick(false);
+    StartStartupSettleSequence();
     if (settings_.autoDetectLocation) {
         StartAutomaticLocationDetection();
     }
     ScheduleNextTickTimer();
-    watchdogIntervalMs_ = 15000;
+    watchdogIntervalMs_ = 5000;
     SetTimer(hostHwnd_, kTimerWatchdogId, watchdogIntervalMs_, nullptr);
     SetTimer(hostHwnd_, kTimerAutoMemId, 600000, nullptr);
 

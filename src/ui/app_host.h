@@ -48,6 +48,7 @@ private:
     void RefreshTick(bool checkNotifications);
     void RefreshBandOnly(bool raiseZOrder);
     void SyncWatchdogInterval();
+    void StartStartupSettleSequence();
     void ScheduleNextTickTimer();
     void EvaluateNotifications(const LocalDateTime& now, const PrayerCountdownState& state);
     void ToggleFlyout(RECT anchorRect);
@@ -78,7 +79,8 @@ private:
     bool balloonStopsAudio_ = false;
     PrayerCountdownState lastState_{};
     bool hasLastState_ = false;
-    UINT watchdogIntervalMs_ = 15000;
+    UINT watchdogIntervalMs_ = 5000;
+    int startupSettleStep_ = 0;
     unsigned int autoLocGeneration_ = 0;
     int autoLocRetryCount_ = 0;
     bool relaunchAfterUpdate_ = false;

@@ -1,6 +1,7 @@
 #include "taskbar_geom.h"
 #include "theme_utils.h"
 
+#include <dwmapi.h>
 #include <shellapi.h>
 
 #include <algorithm>
@@ -31,14 +32,19 @@ bool IsTaskbarSlidOut(HWND taskbarHwnd, const RECT& taskbarRect, double scale) {
 
 bool IsFullscreenActiveOnTaskbarMonitor(HWND taskbarHwnd, HWND ownBandHwnd) {
     QUERY_USER_NOTIFICATION_STATE quns{};
-    if (SUCCEEDED(SHQueryUserNotificationState(&quns))) {
-        if (quns == QUNS_BUSY || quns == QUNS_RUNNING_D3D_FULL_SCREEN || quns == QUNS_PRESENTATION_MODE) {
-            return true;
-        }
-    }
+    bool hasQuns = SUCCEEDED(SHQueryUserNotificationState(&quns));
 
     HWND fg = GetForegroundWindow();
-    if (!fg || fg == taskbarHwnd || fg == ownBandHwnd) return false;
+    if (!fg || fg == taskbarHwnd || fg == ownBandHwnd) {
+        return hasQuns && quns == QUNS_RUNNING_D3D_FULL_SCREEN;
+    }
+
+    if (!IsWindowVisible(fg)) return false;
+
+    DWORD cloaked = 0;
+    if (SUCCEEDED(DwmGetWindowAttribute(fg, DWMWA_CLOAKED, &cloaked, sizeof(cloaked))) && cloaked != 0) {
+        return false;
+    }
 
     wchar_t cls[128]{};
     int len = GetClassNameW(fg, cls, 128);
@@ -48,7 +54,12 @@ bool IsFullscreenActiveOnTaskbarMonitor(HWND taskbarHwnd, HWND ownBandHwnd) {
             wcscmp(cls, L"Progman") == 0 ||
             wcscmp(cls, L"WorkerW") == 0 ||
             wcscmp(cls, L"NotifyIconOverflowWindow") == 0 ||
-            wcscmp(cls, L"Windows.UI.Core.CoreWindow") == 0) {
+            wcscmp(cls, L"Windows.UI.Core.CoreWindow") == 0 ||
+            wcscmp(cls, L"XamlExplorerHostIslandWindow") == 0 ||
+            wcscmp(cls, L"Shell_InputSwitchTopLevelWindow") == 0 ||
+            wcscmp(cls, L"MultitaskingViewFrame") == 0 ||
+            wcscmp(cls, L"ApplicationManager_ImmersiveShellWindow") == 0 ||
+            wcscmp(cls, L"TopLevelWindowForOverflowXamlIsland") == 0) {
             return false;
         }
     }
@@ -56,6 +67,10 @@ bool IsFullscreenActiveOnTaskbarMonitor(HWND taskbarHwnd, HWND ownBandHwnd) {
     HMONITOR tbMon = MonitorFromWindow(taskbarHwnd, MONITOR_DEFAULTTONEAREST);
     HMONITOR fgMon = MonitorFromWindow(fg, MONITOR_DEFAULTTONEAREST);
     if (tbMon != fgMon) return false;
+
+    if (hasQuns && (quns == QUNS_BUSY || quns == QUNS_RUNNING_D3D_FULL_SCREEN || quns == QUNS_PRESENTATION_MODE)) {
+        return true;
+    }
 
     RECT fgRect{};
     if (!GetWindowRect(fg, &fgRect)) return false;

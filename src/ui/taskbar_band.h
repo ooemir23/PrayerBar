@@ -57,9 +57,11 @@ private:
     static void CALLBACK WinEventStatic(HWINEVENTHOOK hook, DWORD eventType, HWND hwnd, LONG idObject, LONG idChild, DWORD dwEventThread, DWORD dwmsEventTime);
     LRESULT WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
     void RehookTaskbarLocationEvent();
+    void EnsureTaskbarHooked();
 
     HWND hwnd_ = nullptr;
     HWND cachedTaskbarHwnd_ = nullptr;
+    HWND cachedTrayNotifyHwnd_ = nullptr;
     HWINEVENTHOOK hookForeground_ = nullptr;
     HWINEVENTHOOK hookLocation_ = nullptr;
     UINT taskbarCreatedMsg_ = 0;

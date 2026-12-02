@@ -19,8 +19,23 @@ namespace vakit {
 namespace {
 
 constexpr wchar_t kBandClassName[] = L"PrayerBarTaskbarBand";
+constexpr UINT_PTR kTimerZOrderRecheckId = 1;
 
 TaskbarBandWindow* g_bandInstance = nullptr;
+
+bool IsWindowBehindTaskbar(HWND bandHwnd, HWND taskbarHwnd) {
+    if (!bandHwnd || !taskbarHwnd || !IsWindow(taskbarHwnd)) return false;
+    LONG_PTR exStyle = GetWindowLongPtrW(bandHwnd, GWL_EXSTYLE);
+    if ((exStyle & WS_EX_TOPMOST) == 0) return true;
+
+    HWND cur = bandHwnd;
+    for (int i = 0; i < 256; ++i) {
+        cur = GetWindow(cur, GW_HWNDPREV);
+        if (!cur) break;
+        if (cur == taskbarHwnd) return true;
+    }
+    return false;
+}
 
 } // namespace
 
@@ -65,6 +80,9 @@ void TaskbarBandWindow::RehookTaskbarLocationEvent() {
         hookLocation_ = nullptr;
     }
     cachedTaskbarHwnd_ = FindWindowW(L"Shell_TrayWnd", nullptr);
+    cachedTrayNotifyHwnd_ = cachedTaskbarHwnd_
+        ? FindWindowExW(cachedTaskbarHwnd_, nullptr, L"TrayNotifyWnd", nullptr)
+        : nullptr;
     DWORD tbPid = 0;
     DWORD tbTid = cachedTaskbarHwnd_ ? GetWindowThreadProcessId(cachedTaskbarHwnd_, &tbPid) : 0;
     if (tbPid != 0 && tbTid != 0) {
@@ -75,6 +93,15 @@ void TaskbarBandWindow::RehookTaskbarLocationEvent() {
             WinEventStatic,
             tbPid, tbTid,
             WINEVENT_OUTOFCONTEXT);
+    }
+}
+
+void TaskbarBandWindow::EnsureTaskbarHooked() {
+    HWND tb = FindWindowW(L"Shell_TrayWnd", nullptr);
+    if (tb != cachedTaskbarHwnd_ || (tb != nullptr && !hookLocation_)) {
+        RehookTaskbarLocationEvent();
+    } else if (tb != nullptr && (!cachedTrayNotifyHwnd_ || !IsWindow(cachedTrayNotifyHwnd_))) {
+        cachedTrayNotifyHwnd_ = FindWindowExW(tb, nullptr, L"TrayNotifyWnd", nullptr);
     }
 }
 
@@ -89,6 +116,7 @@ TaskbarBandWindow::~TaskbarBandWindow() {
         hookLocation_ = nullptr;
     }
     if (hwnd_) {
+        KillTimer(hwnd_, kTimerZOrderRecheckId);
         DestroyWindow(hwnd_);
         hwnd_ = nullptr;
     }
@@ -151,6 +179,8 @@ void TaskbarBandWindow::Update(const PrayerCountdownState& state, const AppSetti
         return;
     }
 
+    EnsureTaskbarHooked();
+
     double scale = GetTaskbarScale();
     FormattedTaskbarDisplay display = FormatTaskbar(state, settings);
     wchar_t measBuf[256];
@@ -195,7 +225,7 @@ void TaskbarBandWindow::Update(const PrayerCountdownState& state, const AppSetti
     RECT prevRect = currentRect_;
     currentRect_ = {placement.x, placement.y, placement.x + placement.width, placement.y + placement.height};
 
-    if (forceRedraw || sig != lastRenderSignature_) {
+    if (forceRedraw || !wasVisible || sig != lastRenderSignature_) {
         lastRenderSignature_ = std::move(sig);
         RenderPillToLayeredWindow(
             hwnd_,
@@ -212,7 +242,8 @@ void TaskbarBandWindow::Update(const PrayerCountdownState& state, const AppSetti
             useOpaque);
     }
 
-    if (forceRedraw || raiseZOrder || !wasVisible || !EqualRect(&prevRect, &currentRect_)) {
+    bool behindTaskbar = wasVisible && IsWindowBehindTaskbar(hwnd_, cachedTaskbarHwnd_);
+    if (forceRedraw || raiseZOrder || !wasVisible || behindTaskbar || !EqualRect(&prevRect, &currentRect_)) {
         SetWindowPos(
             hwnd_,
             HWND_TOPMOST,
@@ -320,6 +351,7 @@ void CALLBACK TaskbarBandWindow::WinEventStatic(
 
     if (eventType == EVENT_SYSTEM_FOREGROUND) {
         if (self->onVisualInvalidated_) self->onVisualInvalidated_();
+        if (self->hwnd_) SetTimer(self->hwnd_, kTimerZOrderRecheckId, 250, nullptr);
         return;
     }
 
@@ -327,8 +359,10 @@ void CALLBACK TaskbarBandWindow::WinEventStatic(
         if (!self->cachedTaskbarHwnd_) {
             self->cachedTaskbarHwnd_ = FindWindowW(L"Shell_TrayWnd", nullptr);
         }
-        if (hwnd == self->cachedTaskbarHwnd_ && self->cachedTaskbarHwnd_ != nullptr) {
+        if ((self->cachedTaskbarHwnd_ != nullptr && hwnd == self->cachedTaskbarHwnd_) ||
+            (self->cachedTrayNotifyHwnd_ != nullptr && hwnd == self->cachedTrayNotifyHwnd_)) {
             if (self->onVisualInvalidated_) self->onVisualInvalidated_();
+            if (self->hwnd_) SetTimer(self->hwnd_, kTimerZOrderRecheckId, 250, nullptr);
         }
     }
 }
@@ -351,10 +385,18 @@ LRESULT TaskbarBandWindow::WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lP
         lastRenderSignature_.clear();
         lastMeasureSig_.clear();
         if (onVisualInvalidated_) onVisualInvalidated_();
+        SetTimer(hWnd, kTimerZOrderRecheckId, 250, nullptr);
         return 0;
     }
 
     switch (msg) {
+        case WM_TIMER:
+            if (wParam == kTimerZOrderRecheckId) {
+                KillTimer(hWnd, kTimerZOrderRecheckId);
+                if (onVisualInvalidated_) onVisualInvalidated_();
+            }
+            return 0;
+
         case WM_MOUSEACTIVATE:
             return MA_NOACTIVATE;
 

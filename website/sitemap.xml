@@ -14,6 +14,16 @@
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="tr" href="https://prayerbar.ooemir.com/ezan-vakti-programi" />
     <xhtml:link rel="alternate" hreflang="en" href="https://prayerbar.ooemir.com/windows-prayer-times-app" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://prayerbar.ooemir.com/ar/windows-prayer-times" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://prayerbar.ooemir.com/de/gebetszeiten-windows" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://prayerbar.ooemir.com/fr/horaires-priere-windows" />
+    <xhtml:link rel="alternate" hreflang="id" href="https://prayerbar.ooemir.com/id/jadwal-sholat-windows" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://prayerbar.ooemir.com/ru/vremya-namaza-windows" />
+    <xhtml:link rel="alternate" hreflang="ms" href="https://prayerbar.ooemir.com/ms/waktu-solat-windows" />
+    <xhtml:link rel="alternate" hreflang="ur" href="https://prayerbar.ooemir.com/ur/namaz-times-windows" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://prayerbar.ooemir.com/bn/namaz-time-windows" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://prayerbar.ooemir.com/fa/oghat-sharei-windows" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://prayerbar.ooemir.com/es/horarios-oracion-windows" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://prayerbar.ooemir.com/windows-prayer-times-app" />
   </url>
   <url>
@@ -23,6 +33,206 @@
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="tr" href="https://prayerbar.ooemir.com/ezan-vakti-programi" />
     <xhtml:link rel="alternate" hreflang="en" href="https://prayerbar.ooemir.com/windows-prayer-times-app" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://prayerbar.ooemir.com/ar/windows-prayer-times" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://prayerbar.ooemir.com/de/gebetszeiten-windows" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://prayerbar.ooemir.com/fr/horaires-priere-windows" />
+    <xhtml:link rel="alternate" hreflang="id" href="https://prayerbar.ooemir.com/id/jadwal-sholat-windows" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://prayerbar.ooemir.com/ru/vremya-namaza-windows" />
+    <xhtml:link rel="alternate" hreflang="ms" href="https://prayerbar.ooemir.com/ms/waktu-solat-windows" />
+    <xhtml:link rel="alternate" hreflang="ur" href="https://prayerbar.ooemir.com/ur/namaz-times-windows" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://prayerbar.ooemir.com/bn/namaz-time-windows" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://prayerbar.ooemir.com/fa/oghat-sharei-windows" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://prayerbar.ooemir.com/es/horarios-oracion-windows" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://prayerbar.ooemir.com/windows-prayer-times-app" />
+  </url>
+  <url>
+    <loc>https://prayerbar.ooemir.com/ar/windows-prayer-times</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://prayerbar.ooemir.com/ezan-vakti-programi" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://prayerbar.ooemir.com/windows-prayer-times-app" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://prayerbar.ooemir.com/ar/windows-prayer-times" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://prayerbar.ooemir.com/de/gebetszeiten-windows" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://prayerbar.ooemir.com/fr/horaires-priere-windows" />
+    <xhtml:link rel="alternate" hreflang="id" href="https://prayerbar.ooemir.com/id/jadwal-sholat-windows" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://prayerbar.ooemir.com/ru/vremya-namaza-windows" />
+    <xhtml:link rel="alternate" hreflang="ms" href="https://prayerbar.ooemir.com/ms/waktu-solat-windows" />
+    <xhtml:link rel="alternate" hreflang="ur" href="https://prayerbar.ooemir.com/ur/namaz-times-windows" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://prayerbar.ooemir.com/bn/namaz-time-windows" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://prayerbar.ooemir.com/fa/oghat-sharei-windows" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://prayerbar.ooemir.com/es/horarios-oracion-windows" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://prayerbar.ooemir.com/windows-prayer-times-app" />
+  </url>
+  <url>
+    <loc>https://prayerbar.ooemir.com/de/gebetszeiten-windows</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://prayerbar.ooemir.com/ezan-vakti-programi" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://prayerbar.ooemir.com/windows-prayer-times-app" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://prayerbar.ooemir.com/ar/windows-prayer-times" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://prayerbar.ooemir.com/de/gebetszeiten-windows" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://prayerbar.ooemir.com/fr/horaires-priere-windows" />
+    <xhtml:link rel="alternate" hreflang="id" href="https://prayerbar.ooemir.com/id/jadwal-sholat-windows" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://prayerbar.ooemir.com/ru/vremya-namaza-windows" />
+    <xhtml:link rel="alternate" hreflang="ms" href="https://prayerbar.ooemir.com/ms/waktu-solat-windows" />
+    <xhtml:link rel="alternate" hreflang="ur" href="https://prayerbar.ooemir.com/ur/namaz-times-windows" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://prayerbar.ooemir.com/bn/namaz-time-windows" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://prayerbar.ooemir.com/fa/oghat-sharei-windows" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://prayerbar.ooemir.com/es/horarios-oracion-windows" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://prayerbar.ooemir.com/windows-prayer-times-app" />
+  </url>
+  <url>
+    <loc>https://prayerbar.ooemir.com/fr/horaires-priere-windows</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://prayerbar.ooemir.com/ezan-vakti-programi" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://prayerbar.ooemir.com/windows-prayer-times-app" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://prayerbar.ooemir.com/ar/windows-prayer-times" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://prayerbar.ooemir.com/de/gebetszeiten-windows" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://prayerbar.ooemir.com/fr/horaires-priere-windows" />
+    <xhtml:link rel="alternate" hreflang="id" href="https://prayerbar.ooemir.com/id/jadwal-sholat-windows" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://prayerbar.ooemir.com/ru/vremya-namaza-windows" />
+    <xhtml:link rel="alternate" hreflang="ms" href="https://prayerbar.ooemir.com/ms/waktu-solat-windows" />
+    <xhtml:link rel="alternate" hreflang="ur" href="https://prayerbar.ooemir.com/ur/namaz-times-windows" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://prayerbar.ooemir.com/bn/namaz-time-windows" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://prayerbar.ooemir.com/fa/oghat-sharei-windows" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://prayerbar.ooemir.com/es/horarios-oracion-windows" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://prayerbar.ooemir.com/windows-prayer-times-app" />
+  </url>
+  <url>
+    <loc>https://prayerbar.ooemir.com/id/jadwal-sholat-windows</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://prayerbar.ooemir.com/ezan-vakti-programi" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://prayerbar.ooemir.com/windows-prayer-times-app" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://prayerbar.ooemir.com/ar/windows-prayer-times" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://prayerbar.ooemir.com/de/gebetszeiten-windows" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://prayerbar.ooemir.com/fr/horaires-priere-windows" />
+    <xhtml:link rel="alternate" hreflang="id" href="https://prayerbar.ooemir.com/id/jadwal-sholat-windows" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://prayerbar.ooemir.com/ru/vremya-namaza-windows" />
+    <xhtml:link rel="alternate" hreflang="ms" href="https://prayerbar.ooemir.com/ms/waktu-solat-windows" />
+    <xhtml:link rel="alternate" hreflang="ur" href="https://prayerbar.ooemir.com/ur/namaz-times-windows" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://prayerbar.ooemir.com/bn/namaz-time-windows" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://prayerbar.ooemir.com/fa/oghat-sharei-windows" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://prayerbar.ooemir.com/es/horarios-oracion-windows" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://prayerbar.ooemir.com/windows-prayer-times-app" />
+  </url>
+  <url>
+    <loc>https://prayerbar.ooemir.com/ru/vremya-namaza-windows</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://prayerbar.ooemir.com/ezan-vakti-programi" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://prayerbar.ooemir.com/windows-prayer-times-app" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://prayerbar.ooemir.com/ar/windows-prayer-times" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://prayerbar.ooemir.com/de/gebetszeiten-windows" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://prayerbar.ooemir.com/fr/horaires-priere-windows" />
+    <xhtml:link rel="alternate" hreflang="id" href="https://prayerbar.ooemir.com/id/jadwal-sholat-windows" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://prayerbar.ooemir.com/ru/vremya-namaza-windows" />
+    <xhtml:link rel="alternate" hreflang="ms" href="https://prayerbar.ooemir.com/ms/waktu-solat-windows" />
+    <xhtml:link rel="alternate" hreflang="ur" href="https://prayerbar.ooemir.com/ur/namaz-times-windows" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://prayerbar.ooemir.com/bn/namaz-time-windows" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://prayerbar.ooemir.com/fa/oghat-sharei-windows" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://prayerbar.ooemir.com/es/horarios-oracion-windows" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://prayerbar.ooemir.com/windows-prayer-times-app" />
+  </url>
+  <url>
+    <loc>https://prayerbar.ooemir.com/ms/waktu-solat-windows</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://prayerbar.ooemir.com/ezan-vakti-programi" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://prayerbar.ooemir.com/windows-prayer-times-app" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://prayerbar.ooemir.com/ar/windows-prayer-times" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://prayerbar.ooemir.com/de/gebetszeiten-windows" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://prayerbar.ooemir.com/fr/horaires-priere-windows" />
+    <xhtml:link rel="alternate" hreflang="id" href="https://prayerbar.ooemir.com/id/jadwal-sholat-windows" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://prayerbar.ooemir.com/ru/vremya-namaza-windows" />
+    <xhtml:link rel="alternate" hreflang="ms" href="https://prayerbar.ooemir.com/ms/waktu-solat-windows" />
+    <xhtml:link rel="alternate" hreflang="ur" href="https://prayerbar.ooemir.com/ur/namaz-times-windows" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://prayerbar.ooemir.com/bn/namaz-time-windows" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://prayerbar.ooemir.com/fa/oghat-sharei-windows" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://prayerbar.ooemir.com/es/horarios-oracion-windows" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://prayerbar.ooemir.com/windows-prayer-times-app" />
+  </url>
+  <url>
+    <loc>https://prayerbar.ooemir.com/ur/namaz-times-windows</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://prayerbar.ooemir.com/ezan-vakti-programi" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://prayerbar.ooemir.com/windows-prayer-times-app" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://prayerbar.ooemir.com/ar/windows-prayer-times" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://prayerbar.ooemir.com/de/gebetszeiten-windows" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://prayerbar.ooemir.com/fr/horaires-priere-windows" />
+    <xhtml:link rel="alternate" hreflang="id" href="https://prayerbar.ooemir.com/id/jadwal-sholat-windows" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://prayerbar.ooemir.com/ru/vremya-namaza-windows" />
+    <xhtml:link rel="alternate" hreflang="ms" href="https://prayerbar.ooemir.com/ms/waktu-solat-windows" />
+    <xhtml:link rel="alternate" hreflang="ur" href="https://prayerbar.ooemir.com/ur/namaz-times-windows" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://prayerbar.ooemir.com/bn/namaz-time-windows" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://prayerbar.ooemir.com/fa/oghat-sharei-windows" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://prayerbar.ooemir.com/es/horarios-oracion-windows" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://prayerbar.ooemir.com/windows-prayer-times-app" />
+  </url>
+  <url>
+    <loc>https://prayerbar.ooemir.com/bn/namaz-time-windows</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://prayerbar.ooemir.com/ezan-vakti-programi" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://prayerbar.ooemir.com/windows-prayer-times-app" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://prayerbar.ooemir.com/ar/windows-prayer-times" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://prayerbar.ooemir.com/de/gebetszeiten-windows" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://prayerbar.ooemir.com/fr/horaires-priere-windows" />
+    <xhtml:link rel="alternate" hreflang="id" href="https://prayerbar.ooemir.com/id/jadwal-sholat-windows" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://prayerbar.ooemir.com/ru/vremya-namaza-windows" />
+    <xhtml:link rel="alternate" hreflang="ms" href="https://prayerbar.ooemir.com/ms/waktu-solat-windows" />
+    <xhtml:link rel="alternate" hreflang="ur" href="https://prayerbar.ooemir.com/ur/namaz-times-windows" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://prayerbar.ooemir.com/bn/namaz-time-windows" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://prayerbar.ooemir.com/fa/oghat-sharei-windows" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://prayerbar.ooemir.com/es/horarios-oracion-windows" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://prayerbar.ooemir.com/windows-prayer-times-app" />
+  </url>
+  <url>
+    <loc>https://prayerbar.ooemir.com/fa/oghat-sharei-windows</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://prayerbar.ooemir.com/ezan-vakti-programi" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://prayerbar.ooemir.com/windows-prayer-times-app" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://prayerbar.ooemir.com/ar/windows-prayer-times" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://prayerbar.ooemir.com/de/gebetszeiten-windows" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://prayerbar.ooemir.com/fr/horaires-priere-windows" />
+    <xhtml:link rel="alternate" hreflang="id" href="https://prayerbar.ooemir.com/id/jadwal-sholat-windows" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://prayerbar.ooemir.com/ru/vremya-namaza-windows" />
+    <xhtml:link rel="alternate" hreflang="ms" href="https://prayerbar.ooemir.com/ms/waktu-solat-windows" />
+    <xhtml:link rel="alternate" hreflang="ur" href="https://prayerbar.ooemir.com/ur/namaz-times-windows" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://prayerbar.ooemir.com/bn/namaz-time-windows" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://prayerbar.ooemir.com/fa/oghat-sharei-windows" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://prayerbar.ooemir.com/es/horarios-oracion-windows" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://prayerbar.ooemir.com/windows-prayer-times-app" />
+  </url>
+  <url>
+    <loc>https://prayerbar.ooemir.com/es/horarios-oracion-windows</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://prayerbar.ooemir.com/ezan-vakti-programi" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://prayerbar.ooemir.com/windows-prayer-times-app" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://prayerbar.ooemir.com/ar/windows-prayer-times" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://prayerbar.ooemir.com/de/gebetszeiten-windows" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://prayerbar.ooemir.com/fr/horaires-priere-windows" />
+    <xhtml:link rel="alternate" hreflang="id" href="https://prayerbar.ooemir.com/id/jadwal-sholat-windows" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://prayerbar.ooemir.com/ru/vremya-namaza-windows" />
+    <xhtml:link rel="alternate" hreflang="ms" href="https://prayerbar.ooemir.com/ms/waktu-solat-windows" />
+    <xhtml:link rel="alternate" hreflang="ur" href="https://prayerbar.ooemir.com/ur/namaz-times-windows" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://prayerbar.ooemir.com/bn/namaz-time-windows" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://prayerbar.ooemir.com/fa/oghat-sharei-windows" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://prayerbar.ooemir.com/es/horarios-oracion-windows" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://prayerbar.ooemir.com/windows-prayer-times-app" />
   </url>
   <url>

@@ -534,6 +534,20 @@ body {
   white-space: normal;
 }
 
+/* RTL adjustments */
+[dir="rtl"] .answer-box {
+  border-left: 1px solid var(--accent-border);
+  border-right: 4px solid var(--accent);
+}
+[dir="rtl"] .app-banner {
+  border-left: 1px solid var(--border);
+  border-right: 4px solid var(--accent);
+}
+[dir="rtl"] .ims-table th,
+[dir="rtl"] .ims-table td {
+  text-align: right;
+}
+
 /* FAQ */
 .faq-list {
   border: 1px solid var(--border);
