@@ -33,6 +33,17 @@ constexpr wchar_t kSettingsClassName[] = L"PrayerBarSettingsWindow";
 constexpr UINT_PTR kTimerWorldwideCitySearch = 1;
 constexpr int kBaseW = 980;
 constexpr int kBaseH = 836;
+
+enum class DonateCurrency { Try, Usd };
+
+DonateCurrency DetectDonateCurrency(AppLanguage effectiveLang) {
+    wchar_t iso[8]{};
+    GEOID geo = GetUserGeoID(GEOCLASS_NATION);
+    if (geo != GEOID_NOT_AVAILABLE && GetGeoInfoW(geo, GEO_ISO2, iso, 8, 0) > 0) {
+        return (wcscmp(iso, L"TR") == 0) ? DonateCurrency::Try : DonateCurrency::Usd;
+    }
+    return (effectiveLang == AppLanguage::Turkish) ? DonateCurrency::Try : DonateCurrency::Usd;
+}
 constexpr int kSidebarW = 214;
 constexpr int kContentX = 232;
 constexpr int kContentW = 720;
@@ -51,6 +62,10 @@ enum CtrlId : WORD {
     IDC_TAB_5 = 105,
     IDC_PREVIEW_BOX = 106,
     IDC_OK_BTN = 107,
+    IDC_DONATE_BTN = 108,
+    IDC_DONATE_25_BTN = 109,
+    IDC_DONATE_50_BTN = 110,
+    IDC_DONATE_100_BTN = 111,
 
     // Tab 0 (Görünüm)
     IDC_STYLE_COMBO = 200,
@@ -693,6 +708,25 @@ void SettingsWindow::CreateControls() {
     tabBtns_[4] = makeBtn(-1, IDC_TAB_4, 12, 252, 190, 42, Tr(lang, StrId::TabLanguageSystem));
     tabBtns_[5] = makeBtn(-1, IDC_TAB_5, 12, 314, 190, 42, Tr(lang, StrId::TabProLicense));
     for (HWND b : tabBtns_) ShowWindow(b, SW_SHOW);
+    donateBtn_ = makeBtn(-1, IDC_DONATE_BTN, 12, 360, 190, 40, Tr(lang, StrId::SidebarDonate));
+    ShowWindow(donateBtn_, SW_SHOW);
+    AnnotateAccessible(donateBtn_, ROLE_SYSTEM_LINK, STATE_SYSTEM_FOCUSABLE);
+
+    DonateCurrency dCur = DetectDonateCurrency(ResolveEffectiveLanguage(lang));
+    const wchar_t* donateLabels[3]{};
+    if (dCur == DonateCurrency::Try) {
+        donateLabels[0] = L"50 \u20BA"; donateLabels[1] = L"100 \u20BA"; donateLabels[2] = L"250 \u20BA";
+    } else {
+        donateLabels[0] = L"$3"; donateLabels[1] = L"$5"; donateLabels[2] = L"$10";
+    }
+    static constexpr int kDonateX[3] = {12, 77, 143};
+    static constexpr int kDonateW[3] = {59, 60, 59};
+    for (int i = 0; i < 3; ++i) {
+        WORD btnId = static_cast<WORD>(IDC_DONATE_25_BTN + i);
+        donateAmtBtns_[i] = makeBtn(-1, btnId, kDonateX[i], 404, kDonateW[i], 32, donateLabels[i]);
+        ShowWindow(donateAmtBtns_[i], SW_SHOW);
+        AnnotateAccessible(donateAmtBtns_[i], ROLE_SYSTEM_LINK, STATE_SYSTEM_FOCUSABLE);
+    }
 
     footerInfo_ = makeLabel(-1, kContentX, 768, 560, 22, Tr(lang, StrId::FooterAutoSave), false, true);
     ShowWindow(footerInfo_, SW_SHOW);
@@ -1621,6 +1655,9 @@ void SettingsWindow::PaintBackgroundAndCards(HDC hdc, int width, int height) {
                               16.0f * s, static_cast<float>(height) - 34.0f * s,
                               (static_cast<float>(kSidebarW) - 32.0f) * s, 20.0f * s,
                               gdip::kStringAlignmentNear, gdip::kStringAlignmentCenter);
+            gdip::DrawTextBoxWrap(g, Tr(settings_.language, StrId::SidebarDonateNote), dispFam, 11.2f * s, false, pal.textMuted,
+                                  14.0f * s, 444.0f * s, (static_cast<float>(kSidebarW) - 28.0f) * s, 64.0f * s,
+                                  gdip::kStringAlignmentNear, gdip::kStringAlignmentNear);
 
             // Sekme 4 ile Sekme 5 (Pro & Lisans) arasında yatay ayırıcı + alt çizgi
             void* subPen = nullptr;
@@ -1682,12 +1719,16 @@ void SettingsWindow::PaintSidebarTab(DRAWITEMSTRUCT* dis, int tabIdx) {
     bool active = (tabIdx == activeTab_);
     bool hovered = (dis->hwndItem == hoveredBtn_);
     bool isProTab = (tabIdx == 5);
+    bool isDonateItem = (tabIdx == 6);
 
     uint32_t rowBg = active ? pal.bgNavActive : (hovered ? pal.bgNavHover : pal.bgSidebar);
     uint32_t fg = active ? pal.textPrimary : (hovered ? pal.textPrimary : pal.textSecondary);
+    uint32_t donateCol = isDark_ ? 0xFFF472B6u : 0xFFDB2777u;
     uint32_t iconCol = isProTab
         ? pal.gold
-        : (active ? pal.accent : (hovered ? pal.textPrimary : pal.textSecondary));
+        : (isDonateItem
+            ? donateCol
+            : (active ? pal.accent : (hovered ? pal.textPrimary : pal.textSecondary)));
 
     HDC memDc = CreateCompatibleDC(dis->hDC);
     BITMAPINFO bmi{};
@@ -1727,21 +1768,27 @@ void SettingsWindow::PaintSidebarTab(DRAWITEMSTRUCT* dis, int tabIdx) {
                 }
             }
 
-            static constexpr const wchar_t* kGlyphs[6] = {L"\uE790", L"\uE707", L"\uEA8F", L"\uE708", L"\uE774", L"\uE734"};
-            static constexpr const wchar_t* kFallbacks[6] = {L"◐", L"◎", L"♪", L"✦", L"⚙", L"★"};
-            static constexpr StrId kTitleIds[6] = {
+            static constexpr const wchar_t* kGlyphs[7] = {L"\uE790", L"\uE707", L"\uEA8F", L"\uE708", L"\uE774", L"\uE734", L"\uEB52"};
+            static constexpr const wchar_t* kFallbacks[7] = {L"◐", L"◎", L"♪", L"✦", L"⚙", L"★", L"♥"};
+            static constexpr StrId kTitleIds[7] = {
                 StrId::TabAppearance, StrId::TabLocation, StrId::TabNotifications,
-                StrId::TabFeatures, StrId::TabLanguageSystem, StrId::TabProLicense
+                StrId::TabFeatures, StrId::TabLanguageSystem, StrId::TabProLicense,
+                StrId::SidebarDonate
             };
 
             void* iconFam = gdip::CreateFluentIconFontFamily();
             void* uiFam = gdip::CreateBestUiFontFamily(false);
-            int idx = std::clamp(tabIdx, 0, 5);
+            int idx = std::clamp(tabIdx, 0, 6);
             gdip::DrawFluentIcon(g, iconFam, kGlyphs[idx], uiFam, kFallbacks[idx], 14.5f * s, iconCol,
                                  12.0f * s, 0.0f, 24.0f * s, fh);
             gdip::DrawTextBox(g, Tr(settings_.language, kTitleIds[idx]), uiFam, 13.8f * s, active || isProTab, fg,
-                              42.0f * s, 0.0f, fw - 48.0f * s, fh,
+                              42.0f * s, 0.0f, fw - (isDonateItem ? 68.0f : 48.0f) * s, fh,
                               gdip::kStringAlignmentNear, gdip::kStringAlignmentCenter);
+            if (isDonateItem) {
+                uint32_t extCol = hovered ? pal.textSecondary : pal.textMuted;
+                gdip::DrawFluentIcon(g, iconFam, L"\uE8A7", uiFam, L"↗", 11.5f * s, extCol,
+                                     fw - 26.0f * s, 0.0f, 16.0f * s, fh);
+            }
 
             if (iconFam) gdip::GdipDeleteFontFamily(iconFam);
             if (uiFam) gdip::GdipDeleteFontFamily(uiFam);
@@ -1783,9 +1830,13 @@ void SettingsWindow::PaintOwnerPushButton(DRAWITEMSTRUCT* dis) {
     LicenseTier tier = licenseManager_.GetStatus().tier;
     bool canAnnual = LicenseManager::CanPurchaseAnnual(tier);
     bool canLifetime = LicenseManager::CanPurchaseLifetime(tier);
-    uint32_t parentBg = (id == IDC_PRO_BUY_LIFETIME)
-        ? (canLifetime ? pal.bgHighlight : pal.bgCardAlt)
-        : ((id == IDC_PRO_BUY_ANNUAL) ? (canAnnual ? pal.bgCard : pal.bgCardAlt) : (inCard ? pal.bgCard : pal.bgWindow));
+    bool isDonateAmtBtn = (id >= IDC_DONATE_25_BTN && id <= IDC_DONATE_100_BTN);
+    uint32_t donateCol = isDark_ ? 0xFFF472B6u : 0xFFDB2777u;
+    uint32_t parentBg = isDonateAmtBtn
+        ? pal.bgSidebar
+        : ((id == IDC_PRO_BUY_LIFETIME)
+            ? (canLifetime ? pal.bgHighlight : pal.bgCardAlt)
+            : ((id == IDC_PRO_BUY_ANNUAL) ? (canAnnual ? pal.bgCard : pal.bgCardAlt) : (inCard ? pal.bgCard : pal.bgWindow)));
 
     uint32_t fill = 0;
     uint32_t border = 0;
@@ -1794,6 +1845,14 @@ void SettingsWindow::PaintOwnerPushButton(DRAWITEMSTRUCT* dis) {
         fill = pal.isDark ? 0xFF1B2631u : 0xFFE8EFF1u;
         border = pal.borderSubtle;
         fg = theme::WithAlpha(0x96u, pal.textMuted);
+    } else if (isDonateAmtBtn) {
+        fill = pressed
+            ? pal.bgBtnPressed
+            : (hovered ? pal.bgNavHover : pal.bgCard);
+        border = pressed
+            ? donateCol
+            : (hovered ? theme::WithAlpha(0xAAu, donateCol) : pal.border);
+        fg = pal.textPrimary;
     } else if (accentBtn) {
         fill = pressed
             ? theme::WithAlpha(0xCCu, pal.accent)
@@ -1844,7 +1903,7 @@ void SettingsWindow::PaintOwnerPushButton(DRAWITEMSTRUCT* dis) {
             gdip::StrokeRoundedRect(g, 0.5f, 0.5f, w - 1.0f, h - 1.0f, 6.0f * s, border, presetActive ? 1.3f : 1.0f);
 
             void* fam = gdip::CreateBestUiFontFamily(false);
-            gdip::DrawTextBox(g, label, fam, 13.0f * s, (accentBtn && !disabled) || presetActive, fg,
+            gdip::DrawTextBox(g, label, fam, (isDonateAmtBtn ? 12.5f : 13.0f) * s, (accentBtn && !disabled) || presetActive || isDonateAmtBtn, fg,
                               4.0f * s, 0.0f, w - 8.0f * s, static_cast<float>(h),
                               gdip::kStringAlignmentCenter, gdip::kStringAlignmentCenter);
             if (fam) gdip::GdipDeleteFontFamily(fam);
@@ -2116,6 +2175,30 @@ void SettingsWindow::HandleCommand(WORD id, WORD code, HWND ctrl) {
 
     if (id >= IDC_TAB_0 && id <= IDC_TAB_5) {
         if (code == BN_CLICKED) SwitchTab(id - IDC_TAB_0);
+        return;
+    }
+
+    if (id == IDC_DONATE_BTN && code == BN_CLICKED) {
+        DonateCurrency dCur = DetectDonateCurrency(ResolveEffectiveLanguage(settings_.language));
+        const wchar_t* url = (dCur == DonateCurrency::Try)
+            ? commercial::kKreosusDonateUri
+            : commercial::kKreosusDonateUsdUri;
+        ShellExecuteW(hwnd_, L"open", url, nullptr, nullptr, SW_SHOWNORMAL);
+        return;
+    }
+    if (id >= IDC_DONATE_25_BTN && id <= IDC_DONATE_100_BTN && code == BN_CLICKED) {
+        DonateCurrency dCur = DetectDonateCurrency(ResolveEffectiveLanguage(settings_.language));
+        const wchar_t* uris[3]{};
+        if (dCur == DonateCurrency::Try) {
+            uris[0] = commercial::kKreosusDonate50TryUri;
+            uris[1] = commercial::kKreosusDonate100TryUri;
+            uris[2] = commercial::kKreosusDonate250TryUri;
+        } else {
+            uris[0] = commercial::kKreosusDonate3UsdUri;
+            uris[1] = commercial::kKreosusDonate5UsdUri;
+            uris[2] = commercial::kKreosusDonate10UsdUri;
+        }
+        ShellExecuteW(hwnd_, L"open", uris[id - IDC_DONATE_25_BTN], nullptr, nullptr, SW_SHOWNORMAL);
         return;
     }
 
@@ -2718,6 +2801,10 @@ LRESULT SettingsWindow::WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
             }
             if (dis->CtlID >= IDC_TAB_0 && dis->CtlID <= IDC_TAB_5) {
                 PaintSidebarTab(dis, dis->CtlID - IDC_TAB_0);
+                return TRUE;
+            }
+            if (dis->CtlID == IDC_DONATE_BTN) {
+                PaintSidebarTab(dis, 6);
                 return TRUE;
             }
             WORD id = static_cast<WORD>(dis->CtlID);

@@ -199,6 +199,39 @@ inline void DrawTextBox(
     if (font) GdipDeleteFont(font);
 }
 
+inline void DrawTextBoxWrap(
+    void* g,
+    const std::wstring& text,
+    void* family,
+    float pxSize,
+    bool bold,
+    uint32_t argb,
+    float x,
+    float y,
+    float w,
+    float h,
+    int hAlign,
+    int vAlign) {
+
+    if (!g || !family || text.empty()) return;
+    void* font = nullptr;
+    void* fmt = nullptr;
+    void* brush = nullptr;
+    GdipCreateFont(family, std::max(6.0f, pxSize), bold ? kFontStyleBold : kFontStyleRegular, kUnitPixel, &font);
+    GdipCreateStringFormat(0, 0, &fmt);
+    GdipSetStringFormatAlign(fmt, hAlign);
+    GdipSetStringFormatLineAlign(fmt, vAlign);
+    GdipSetStringFormatTrimming(fmt, kStringTrimmingEllipsisCharacter);
+    GdipCreateSolidFill(argb, &brush);
+    if (font && fmt && brush) {
+        RectF rc{x, y, w, h};
+        GdipDrawString(g, text.c_str(), static_cast<int>(text.size()), font, &rc, fmt, brush);
+    }
+    if (brush) GdipDeleteBrush(brush);
+    if (fmt) GdipDeleteStringFormat(fmt);
+    if (font) GdipDeleteFont(font);
+}
+
 inline void DrawFluentIcon(
     void* g,
     void* iconFamily,

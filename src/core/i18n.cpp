@@ -632,10 +632,14 @@ constexpr LangRow kUiStrings[] = {
     // TrayLargeDigits
     {L"Büyük Rakam (Sadece Süre)", L"Large Digits (Time Only)", L"أرقام كبيرة (الوقت فقط)", L"Große Zahlen (Nur Zeit)", L"Grands chiffres (Temps seul)", L"Angka Besar (Waktu Saja)", L"بڑے ہندسے (صرف وقت)", L"বড় সংখ্যা (শুধু সময়)", L"Nombor Besar (Masa Sahaja)", L"اعداد بزرگ (فقط زمان)", L"Крупные цифры (только время)", L"Números grandes (solo tiempo)"},
     // ChkTrayMin99
-    {L"Tepsi simgesinde 99 dakikaya kadar dakika göster", L"Show minutes up to 99 min in tray icon", L"عرض الدقائق حتى 99 دقيقة في أيقونة الشريط", L"Im Infobereich bis 99 Min. in Minuten anzeigen", L"Afficher les minutes jusqu'à 99 min dans la barre", L"Tampilkan menit hingga 99 mnt di ikon tray", L"ٹرے آئیکن میں 99 منٹ تک منٹ دکھائیں", L"ট্রে আইকনে ৯৯ মিনিট পর্যন্ত মিনিট দেখান", L"Tunjuk minit hingga 99 min di ikon dulang", L"نمایش دقیقه تا ۹۹ دقیقه در آیکون سینی", L"Показывать минуты до 99 мин в значке трея", L"Mostrar minutos hasta 99 min en el icono de bandeja"}
+    {L"Tepsi simgesinde 99 dakikaya kadar dakika göster", L"Show minutes up to 99 min in tray icon", L"عرض الدقائق حتى 99 دقيقة في أيقونة الشريط", L"Im Infobereich bis 99 Min. in Minuten anzeigen", L"Afficher les minutes jusqu'à 99 min dans la barre", L"Tampilkan menit hingga 99 mnt di ikon tray", L"ٹرے آئیکن میں 99 منٹ تک منٹ دکھائیں", L"ট্রে আইকনে ৯৯ মিনিট পর্যন্ত মিনিট দেখান", L"Tunjuk minit hingga 99 min di ikon dulang", L"نمایش دقیقه تا ۹۹ دقیقه در آیکون سینی", L"Показывать минуты до 99 мин в значке трея", L"Mostrar minutos hasta 99 min en el icono de bandeja"},
+    // SidebarDonate
+    {L"Bağış Yap", L"Donate", L"تبرع", L"Spenden", L"Faire un don", L"Donasi", L"عطیہ کریں", L"দান করুন", L"Derma", L"حمایت مالی", L"Поддержать", L"Donar"},
+    // SidebarDonateNote
+    {L"\u2615 Bir kahve ısmarlayarak uygulamayı geliştirmeme destek olabilirsiniz \u2665", L"\u2615 Buy me a coffee to help keep this app growing \u2665", L"\u2615 ادعمنا بفنجان قهوة لمواصلة تطوير التطبيق \u2665", L"\u2615 Spendiere mir einen Kaffee für die Weiterentwicklung \u2665", L"\u2615 Offrez-moi un café pour faire évoluer l'app \u2665", L"\u2615 Traktir saya kopi agar aplikasi ini terus berkembang \u2665", L"\u2615 ایک کافی کے ساتھ ایپ کی ترقی میں میرا ساتھ دیں \u2665", L"\u2615 এক কাপ কফি দিয়ে অ্যাপটির উন্নয়নে সহায়তা করুন \u2665", L"\u2615 Belanja saya kopi untuk bantu kembangkan aplikasi ini \u2665", L"\u2615 با یک قهوه از توسعه این برنامه حمایت کنید \u2665", L"\u2615 Угостите кофе, чтобы помочь развитию приложения \u2665", L"\u2615 Invítame a un café para seguir mejorando la app \u2665"}
 };
 
-static_assert(sizeof(kUiStrings) / sizeof(kUiStrings[0]) == static_cast<size_t>(StrId::ChkTrayMin99) + 1, "kUiStrings mismatch");
+static_assert(sizeof(kUiStrings) / sizeof(kUiStrings[0]) == static_cast<size_t>(StrId::SidebarDonateNote) + 1, "kUiStrings mismatch");
 
 constexpr std::array<LangRow, 6> kPrayerNames = {{
     {L"İmsak",  L"Fajr",    L"الفجر",   L"Fadschr",  L"Fajr",    L"Subuh", L"فجر", L"ফজর", L"Subuh", L"صبح", L"Фаджр", L"Fajr"},
