@@ -268,13 +268,13 @@
       <h1 id="title">Tavsiye &amp; Sorun Bildir</h1>
       <p class="subtitle" id="subtitle">Tavsiyelerinizi, özellik önerilerinizi veya karşılaştığınız hataları doğrudan geliştiriciye iletebilirsiniz.</p>
 
-      <div class="meta-pill" id="meta-pill">Sürüm: v2.4.5.0</div>
+      <div class="meta-pill" id="meta-pill">Sürüm: v2.4.6.0</div>
 
       <form id="feedback-form" action="https://formsubmit.co/ooemir23@gmail.com" method="POST">
         <input type="hidden" name="_subject" id="hidden-subject" value="PrayerBar Geri Bildirim" />
         <input type="hidden" name="_template" value="table" />
         <input type="hidden" name="_captcha" value="false" />
-        <input type="hidden" name="app_version" id="hidden-version" value="2.4.5.0" />
+        <input type="hidden" name="app_version" id="hidden-version" value="2.4.6.0" />
         <input type="hidden" name="app_language" id="hidden-lang" value="tr" />
         <input type="hidden" name="system_info" id="hidden-sys" value="" />
         <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
@@ -316,7 +316,7 @@
       const rtlLangs = new Set(["ar", "ur", "fa"]);
 
       const params = new URLSearchParams(window.location.search);
-      const version = (params.get("v") || "2.4.5.0").replace(/[^0-9A-Za-z._-]/g, "") || "2.4.5.0";
+      const version = (params.get("v") || "2.4.6.0").replace(/[^0-9A-Za-z._-]/g, "") || "2.4.6.0";
       const paramLang = (params.get("lang") || "").toLowerCase().slice(0, 2);
       const navLang = (navigator.language || "en").toLowerCase().slice(0, 2);
       let currentLang = supported.includes(paramLang)
