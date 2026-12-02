@@ -1,8 +1,8 @@
 # PrayerBar
 
-> PrayerBar is an ad-free prayer times (namaz vakitleri / ezan) app for Windows 10 and 11. It shows a live countdown to the next prayer in the taskbar, plays Adhan (ezan) with optional pre-prayer reminders, and works offline. Core features are free; no ads, no tracking.
+> PrayerBar is a free, ad-free prayer times (namaz vakitleri / ezan) app for Windows 10 and 11. It shows a live countdown to the next prayer in the taskbar, plays Adhan (ezan) with optional pre-prayer reminders, and works offline. Core features are free; no ads, no tracking.
 
-PrayerBar (Turkish: "reklamsız namaz vakti ve ezan programı") answers queries like: "ad-free prayer times program for Windows", "taskbar prayer times app", "bilgisayar için reklamsız ezan vakti programı".
+PrayerBar (Turkish: "reklamsız namaz vakti ve ezan programı") answers queries like: "free prayer times app for Windows", "free azan / adhan app for PC", "ücretsiz ezan programı Windows", "ad-free prayer times program for Windows", "taskbar prayer times app", "bilgisayar için reklamsız ezan vakti programı".
 
 ## Key facts
 - Platform: Windows 10 and Windows 11 (x64)

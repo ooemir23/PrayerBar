@@ -926,6 +926,14 @@ function generateEnHub(worldTargets, nowDate) {
     </a>`;
   }).join("");
 
+  const enHubFaqs = [
+    { q: "What is the best free prayer times app for Windows?", a: "PrayerBar is a free, ad-free prayer times and Adhan app for Windows 10 and 11, available from the Microsoft Store. Prayer times, the taskbar countdown, Adhan sounds and the monthly schedule are free with no time limit." },
+    { q: "Is there a Windows app that shows prayer times in the taskbar?", a: "Yes. PrayerBar shows the time remaining until the next prayer live in the Windows 10 and 11 taskbar; clicking it opens all of today's times." },
+    { q: "Is there an ad-free Adhan app for PC that works offline?", a: "Yes. PrayerBar has no ads or tracking and calculates prayer times locally, so it keeps working without an internet connection. It supports 23 calculation methods in 12 languages." },
+    { q: "Does it play the Adhan and remind me before prayer?", a: "Yes. Choose built-in Adhan or soft chime sounds, set a reminder 5 to 60 minutes before each prayer, and let it mute automatically during fullscreen games or presentations." }
+  ];
+  const enHubFaqHtml = enHubFaqs.map(f => `<details><summary>${escapeHtml(f.q)}</summary><p>${escapeHtml(f.a)}</p></details>`).join("");
+
   const bodyHtml = `
     <nav class="breadcrumbs" aria-label="Breadcrumb">
       <a href="/">Home</a> <span>/</span>
@@ -976,6 +984,16 @@ function generateEnHub(worldTargets, nowDate) {
     ${renderDownloadBanner("en", "your city")}
 
     <section class="section">
+      <div class="section-head"><div><h2>What is PrayerBar?</h2></div></div>
+      <p><strong>PrayerBar</strong> is a free, ad-free prayer times and Adhan (azan) app for Windows 10 and 11. It shows a live countdown to the next prayer in the taskbar, plays the Adhan with optional pre-prayer reminders, includes a monthly and Ramadan schedule and a Qibla compass, supports 23 calculation methods and 12 languages, and works offline.</p>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><h2>Frequently Asked Questions</h2></div></div>
+      <div class="faq-list">${enHubFaqHtml}</div>
+    </section>
+
+    <section class="section">
       <div class="section-head">
         <div>
           <h2>All World Cities</h2>
@@ -1000,6 +1018,7 @@ function generateEnHub(worldTargets, nowDate) {
           { name: "Home", url: `${BASE_URL}/` },
           { name: "Prayer Times", url: canonicalUrl }
         ]),
+        buildFaqJsonLd(enHubFaqs),
         buildSoftwareJsonLd("en")
       ],
       bodyHtml,
@@ -1010,7 +1029,7 @@ function generateEnHub(worldTargets, nowDate) {
 
 function generateTrLandingPage() {
   const canonicalUrl = `${BASE_URL}/ezan-vakti-programi`;
-  const title = "Bilgisayar İçin Ezan Vakti ve Namaz Vakitleri Programı | PrayerBar";
+  const title = "Ücretsiz Windows Ezan Vakti ve Namaz Vakitleri Programı (Reklamsız) | PrayerBar";
   const description = "Windows 10 ve 11 görev çubuğunda çalışan ücretsiz, reklamsız ve Diyanet uyumlu bilgisayar ezan vakti programı. İftar/sahur geri sayımı, ezan sesiyle bildirim ve aylık imsakiye.";
 
   const faqs = [
@@ -1033,6 +1052,10 @@ function generateTrLandingPage() {
     {
       q: "Windows görev çubuğunda namaz vaktini gösteren program var mı?",
       a: "Evet. PrayerBar, bir sonraki vakte kalan süreyi doğrudan Windows 10 ve 11 görev çubuğunda canlı gösterir; tıklayınca günün tüm vakitleri açılır. Microsoft Store'dan ücretsiz indirilir."
+    },
+    {
+      q: "Windows için ücretsiz ezan ve namaz vakti uygulaması önerir misiniz?",
+      a: "PrayerBar, Windows 10 ve 11 için Microsoft Store'dan ücretsiz indirilen, reklamsız bir ezan ve namaz vakti uygulamasıdır. Vakitler, görev çubuğu geri sayımı, ezan sesi ve imsakiye süre sınırı olmadan ücretsizdir."
     },
     {
       q: "PrayerBar nedir?",
@@ -1165,9 +1188,9 @@ function generateTrLandingPage() {
 function buildLlmsTxt() {
   return `# PrayerBar
 
-> PrayerBar is an ad-free prayer times (namaz vakitleri / ezan) app for Windows 10 and 11. It shows a live countdown to the next prayer in the taskbar, plays Adhan (ezan) with optional pre-prayer reminders, and works offline. Core features are free; no ads, no tracking.
+> PrayerBar is a free, ad-free prayer times (namaz vakitleri / ezan) app for Windows 10 and 11. It shows a live countdown to the next prayer in the taskbar, plays Adhan (ezan) with optional pre-prayer reminders, and works offline. Core features are free; no ads, no tracking.
 
-PrayerBar (Turkish: "reklamsız namaz vakti ve ezan programı") answers queries like: "ad-free prayer times program for Windows", "taskbar prayer times app", "bilgisayar için reklamsız ezan vakti programı".
+PrayerBar (Turkish: "reklamsız namaz vakti ve ezan programı") answers queries like: "free prayer times app for Windows", "free azan / adhan app for PC", "ücretsiz ezan programı Windows", "ad-free prayer times program for Windows", "taskbar prayer times app", "bilgisayar için reklamsız ezan vakti programı".
 
 ## Key facts
 - Platform: Windows 10 and Windows 11 (x64)
