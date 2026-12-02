@@ -16,7 +16,7 @@
     <img src="https://img.shields.io/badge/Visit-Website-0F766E?style=for-the-badge&logo=microsoftedge&logoColor=white" alt="Visit Website" />
   </a>
   <a href="https://github.com/ooemir23/PrayerBar/releases">
-    <img src="https://img.shields.io/badge/v2.4.5.0-Releases-1E293B?style=for-the-badge&logo=github&logoColor=white" alt="v2.4.5.0 Releases" />
+    <img src="https://img.shields.io/badge/v2.4.6.0-Releases-1E293B?style=for-the-badge&logo=github&logoColor=white" alt="v2.4.6.0 Releases" />
   </a>
 </p>
 
@@ -30,8 +30,11 @@
 <p>
   <a href="#screenshots">Screenshots</a> ·
   <a href="#features">Features</a> ·
+  <a href="#why-prayerbar--quick-faq">Quick FAQ</a> ·
   <a href="#-türkçe">Türkçe</a> ·
-  <a href="#whats-new-in-v2450">What's New</a> ·
+  <a href="https://prayerbar.ooemir.com/windows-prayer-times-app">Windows App (EN)</a> ·
+  <a href="https://prayerbar.ooemir.com/ezan-vakti-programi">Ezan Programı (TR)</a> ·
+  <a href="https://prayerbar.ooemir.com/llms.txt">llms.txt</a> ·
   <a href="#build--development">Build from Source</a>
 </p>
 
@@ -157,7 +160,16 @@ Windows 10/11 görev çubuğunda her an görebileceğiniz modern namaz vakitleri
 
 ---
 
-## What's New in v2.4.5.0
+## Why PrayerBar? / Quick FAQ
+
+- **Best free, ad-free prayer times & Adhan app for Windows 10/11:** Built in native **C++20 / Win32** (no Electron or Chromium wrapper), PrayerBar shows a live countdown directly in the Windows taskbar with **zero ads** and **zero telemetry**.
+- **Works 100% offline with 23 global calculation methods:** Includes **Diyanet**, ISNA, MWL, Umm al-Qura, Egyptian, Karachi, Singapore MUIS, France UOIF, Malaysia JAKIM, Indonesia KEMENAG, and more (Standard / Hanafi Asr) in **12 languages**.
+- **Windows için ücretsiz ve reklamsız ezan vakti programı:** Türkiye için Diyanet İşleri Başkanlığı uyumlu, internetsiz çalışabilen, oyun/tam ekran sessiz modu, Ramazan İftar/Sahur sayacı, aylık imsakiye ve canlı Kıble pusulası içeren açık kaynaklı Windows uygulamasıdır ([Türkçe Rehber](https://prayerbar.ooemir.com/ezan-vakti-programi)).
+- **Verified Official Channels:** [Microsoft Store (`9MSQBZTPGWX6`)](https://apps.microsoft.com/detail/9MSQBZTPGWX6) · [Website](https://prayerbar.ooemir.com) · [llms.txt](https://prayerbar.ooemir.com/llms.txt) · [llms-full.txt](https://prayerbar.ooemir.com/llms-full.txt)
+
+---
+
+## What's New in v2.4.6.0
 
 - **Worldwide Automatic Location Detection:** Uses Windows Location with reverse geocoding, multi-provider HTTPS IP fallback, universal timezone mapping, startup retry backoff, and automatic timezone-change updates.
 - **Seamless Microsoft Store Updates & Relaunch:** Cleanly handles Store updates in the background with automatic relaunch and reliable Windows startup across version upgrades.
@@ -207,5 +219,8 @@ powershell -ExecutionPolicy Bypass -File scripts\build-release.ps1
 <div align="center">
   <a href="https://apps.microsoft.com/detail/9MSQBZTPGWX6">Microsoft Store</a> ·
   <a href="https://prayerbar.ooemir.com">Website</a> ·
+  <a href="https://prayerbar.ooemir.com/windows-prayer-times-app">Windows App (EN)</a> ·
+  <a href="https://prayerbar.ooemir.com/ezan-vakti-programi">Ezan Programı (TR)</a> ·
+  <a href="https://prayerbar.ooemir.com/llms.txt">llms.txt</a> ·
   <a href="https://prayerbar.ooemir.com/privacy">Privacy Policy</a>
 </div>

@@ -6,11 +6,11 @@ Ready-to-paste ASO copy for **PrayerBar** in Microsoft Partner Center.
 
 ## 1. English (`en-US` / Global Primary)
 
-- **App Title:** `PrayerBar - Prayer Times, Adhan & Qibla`
-- **Short Description:** `Windows 10 & 11 taskbar prayer times countdown, customizable Adhan alerts, Qibla compass, and Monthly/Ramadan Imsakiye — ad-free and offline-ready.`
+- **App Title:** `PrayerBar - Free Ad-Free Prayer Times, Adhan & Qibla`
+- **Short Description:** `Free, ad-free Windows 10 & 11 taskbar prayer times countdown with customizable Adhan alerts, Qibla compass, 23 methods, and Monthly/Ramadan Imsakiye — works offline.`
 - **Search Keywords (7 max):** `prayer times,adhan,azan,athan,salah,namaz,muslim`
 - **Description:**
-  Stay mindful of every prayer right from your Windows 10 or Windows 11 taskbar. PrayerBar displays a live countdown to the next Adhan beside your system clock, delivers timely prayer and pre-prayer reminders, includes a live Qibla compass, and generates Monthly & Ramadan Imsakiye schedules — all completely ad-free.
+  PrayerBar is a free, ad-free, offline-ready prayer times and Adhan (Azan) app for your Windows 10 and Windows 11 taskbar. It displays a live countdown to the next prayer beside your system clock, delivers timely Adhan and pre-prayer reminders, includes a live Qibla compass, and generates Monthly & Ramadan Imsakiye schedules — with zero ads and zero tracking.
 
   Key Features:
   • Live Taskbar Countdown & 4 Fluent Flyout Designs including Compact, Minimal Glass, 2×3 Bento Cards, and Timeline + live Qibla Compass
@@ -30,11 +30,11 @@ Ready-to-paste ASO copy for **PrayerBar** in Microsoft Partner Center.
 
 ## 2. Türkçe (`tr-TR`)
 
-- **Uygulama Başlığı:** `PrayerBar - Ezan Vakti, Namaz Vakti ve İmsakiye`
-- **Kısa Açıklama:** `Windows görev çubuğunda canlı namaz vakti sayacı, ezan sesiyle bildirim, Ramazan İftar/Sahur takibi, Kıble pusulası ve Aylık İmsakiye.`
+- **Uygulama Başlığı:** `PrayerBar - Ücretsiz Reklamsız Ezan Vakti, Namaz Vakti`
+- **Kısa Açıklama:** `Windows 10/11 görev çubuğunda ücretsiz ve reklamsız canlı namaz vakti sayacı, Diyanet uyumlu ezan sesiyle bildirim, Kıble pusulası ve Ramazan İmsakiyesi.`
 - **Anahtar Kelimeler:** `namaz vakitleri,ezan,imsakiye,diyanet,ramazan,iftar,kıble`
 - **Açıklama:**
-  Bilgisayar başında çalışırken, ders dinlerken veya oyun oynarken hiçbir vakti kaçırmayın. PrayerBar, Windows 10 ve 11 görev çubuğunun istediğiniz köşesinde sıradaki ezana kalan süreyi canlı olarak gösterir; vaktinde ve öncesinde hatırlatma verir, Diyanet uyumlu aylık ve Ramazan imsakiyesini sunar.
+  PrayerBar; Windows 10 ve 11 görev çubuğunda çalışan, tamamen ücretsiz, reklamsız, internetsiz ve Diyanet uyumlu masaüstü namaz vakti ve ezan hatırlatıcı programıdır. Bilgisayar başında çalışırken, ders dinlerken veya oyun oynarken sıradaki ezana kalan süreyi anlık görebilir; vaktinde ve öncesinde hatırlatma alabilir, aylık ve Ramazan imsakiyesini takip edebilirsiniz.
 
   Özellikler:
   • Görev Çubuğunda 4 Konum (Tepsi yanı, En Sağ/Saat köşesi, Orta, Sol) ve 9 Görünüm Stili

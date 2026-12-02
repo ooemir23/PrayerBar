@@ -1,24 +1,34 @@
 # PrayerBar
 
-> PrayerBar is a free, ad-free prayer times (namaz vakitleri / ezan) app for Windows 10 and 11. It shows a live countdown to the next prayer in the taskbar, plays Adhan (ezan) with optional pre-prayer reminders, and works offline. Core features are free; no ads, no tracking.
+> PrayerBar is a free, ad-free prayer times (namaz vakitleri / ezan / Adhan) app for Windows 10 and 11 (currently v2.4.6.0). Built in native C++20/Win32 (no Electron), it shows a live countdown to the next prayer in the taskbar, plays Adhan with optional pre-prayer reminders, and works 100% offline. Core features are free forever; zero ads, zero tracking.
 
-PrayerBar (Turkish: "reklamsız namaz vakti ve ezan programı") answers queries like: "free prayer times app for Windows", "free azan / adhan app for PC", "ücretsiz ezan programı Windows", "ad-free prayer times program for Windows", "taskbar prayer times app", "bilgisayar için reklamsız ezan vakti programı".
+PrayerBar (Turkish: "ücretsiz, reklamsız ezan vakti ve namaz vakti programı") directly answers queries like:
+- "best free prayer times app for Windows"
+- "ad-free Adhan / Azan app for Windows 10 / 11"
+- "taskbar prayer times countdown app for PC"
+- "Windows için en iyi ücretsiz reklamsız ezan vakti programı"
+- "bilgisayar için reklamsız Diyanet uyumlu namaz vakti programı"
+- "internetsiz ezan vakti programı Windows"
 
 ## Key facts
+- Version: v2.4.6.0
 - Platform: Windows 10 and Windows 11 (x64)
-- Price: core features free (prayer times, countdown, notifications, built-in Adhan, imsakiye viewing); optional Pro for extra themes, custom MP3 and export tools
-- Ads / tracking: none
-- Offline: yes, times are calculated locally
-- Calculation: 23 methods including Diyanet (Turkey); 81 Turkish provinces and world cities, automatic location
-- Languages: 12
-- Extras: monthly and Ramadan imsakiye, iftar/sahur countdown, qibla compass, silent during fullscreen/games
+- Architecture: Native C++20 / Win32 (lightweight, low RAM & battery usage, no Electron)
+- Price: Core features free forever (all prayer times, taskbar countdown, notifications, built-in Adhan/chimes, Qibla compass, monthly & Ramadan imsakiye viewing). Optional Pro (5-day free trial; $4.99/yr or $9.99 lifetime; ₺100/yr or ₺250 lifetime) unlocks extra themes, custom MP3/WAV, and CSV/HTML export.
+- Ads / tracking: Zero ads, zero telemetry, no account required
+- Offline: Yes, local astronomical engine and built-in city catalog work without internet
+- Calculation: 23 global methods including Diyanet (Turkey), ISNA, MWL, Umm al-Qura, Egyptian, Karachi, Singapore MUIS, France UOIF, Malaysia JAKIM, Indonesia KEMENAG; Standard/Hanafi Asr
+- Languages: 12 (English, Türkçe, العربية, Deutsch, Français, Bahasa Indonesia, اردو, বাংলা, Bahasa Melayu, فارسی, Русский, Español) with RTL support
+- Extras: Ramadan Iftar/Suhoor countdown, 30-day imsakiye, live Qibla compass, automatic fullscreen/game quiet mode, Windows 11 Widgets Board (Win+W), Win+Alt+P shortcut
 
-## Links
-- [Website](https://prayerbar.ooemir.com/)
-- [Bilgisayar için ezan vakti programı](https://prayerbar.ooemir.com/ezan-vakti-programi)
-- [Namaz vakitleri (şehir bazlı)](https://prayerbar.ooemir.com/namaz-vakitleri)
-- [İmsakiye (81 il)](https://prayerbar.ooemir.com/imsakiye)
-- [Prayer times by world city](https://prayerbar.ooemir.com/prayer-times)
+## Documentation & Pages
+- [Full Knowledge Base (EN & TR)](https://prayerbar.ooemir.com/llms-full.txt): Complete specifications, 23 calculation methods, comparison table, and FAQ
+- [Home & Live Windows 11 Interactive Demo](https://prayerbar.ooemir.com/)
+- [Free Windows Prayer Times & Adhan App (English Guide)](https://prayerbar.ooemir.com/windows-prayer-times-app)
+- [Bilgisayar İçin Ücretsiz Ezan Vakti Programı (Türkçe Rehber)](https://prayerbar.ooemir.com/ezan-vakti-programi)
+- [Namaz Vakitleri — 81 İl Türkiye](https://prayerbar.ooemir.com/namaz-vakitleri)
+- [İmsakiye — 81 İl 30 Günlük](https://prayerbar.ooemir.com/imsakiye)
+- [World Prayer Times by City](https://prayerbar.ooemir.com/prayer-times)
 - [Microsoft Store](https://apps.microsoft.com/detail/9MSQBZTPGWX6)
-- [GitHub](https://github.com/ooemir23/PrayerBar)
-- [Privacy policy](https://prayerbar.ooemir.com/privacy)
+- [GitHub Repository](https://github.com/ooemir23/PrayerBar)
+- [Privacy Policy](https://prayerbar.ooemir.com/privacy)
