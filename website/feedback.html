@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrayerBar — Sorun Bildir &amp; Geri Bildirim</title>
+  <meta name="description" content="PrayerBar uygulaması için hata bildirimi, özellik önerisi ve geri bildirim formu." />
+  <link rel="canonical" href="https://prayerbar.ooemir.com/feedback.html" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <style>
+    :root {
+      --bg: #f3f3f3;
+      --surface: #ffffff;
+      --surface-soft: #f7f8fa;
+      --border: rgba(0, 0, 0, 0.10);
+      --border-focus: #0f766e;
+      --ink: #18181b;
+      --ink-secondary: #52525b;
+      --ink-muted: #71717a;
+      --accent: #0f766e;
+      --accent-hover: #115e59;
+      --accent-tint: #f0fdfa;
+      --success-bg: #ecfdf5;
+      --success-ink: #065f46;
+      --success-border: #6ee7b7;
+      --error-bg: #fef2f2;
+      --error-ink: #991b1b;
+      --error-border: #fca5a5;
+      --shadow-md: 0 12px 32px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+      --radius: 12px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f171e;
+        --surface: #16212b;
+        --surface-soft: #1d2b38;
+        --border: rgba(255, 255, 255, 0.11);
+        --border-focus: #14b8a6;
+        --ink: #f1f5f9;
+        --ink-secondary: #cbd5e1;
+        --ink-muted: #94a3b8;
+        --accent: #0f766e;
+        --accent-hover: #14b8a6;
+        --accent-tint: rgba(20, 184, 166, 0.12);
+        --success-bg: rgba(16, 185, 129, 0.14);
+        --success-ink: #6ee7b7;
+        --success-border: rgba(16, 185, 129, 0.35);
+        --error-bg: rgba(239, 68, 68, 0.14);
+        --error-ink: #fca5a5;
+        --error-border: rgba(239, 68, 68, 0.35);
+        --shadow-md: 0 16px 40px rgba(0, 0, 0, 0.38);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      line-height: 1.5;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 560px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .brand img {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+    }
+
+    .lang-toggle button {
+      border: 0;
+      background: transparent;
+      color: var(--ink-secondary);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .lang-toggle button.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      padding: 28px 26px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      margin: 0 0 20px;
+      color: var(--ink-secondary);
+      font-size: 14px;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent-tint);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin: 0 0 6px;
+      color: var(--ink);
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    select, input[type="email"], textarea {
+      width: 100%;
+      font: inherit;
+      font-size: 14px;
+      color: var(--ink);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    select:focus, input[type="email"]:focus, textarea:focus {
+      border-color: var(--border-focus);
+    }
+
+    textarea {
+      min-height: 130px;
+      resize: vertical;
+    }
+
+    .submit-btn {
+      width: 100%;
+      border: 0;
+      background: var(--accent);
+      color: #ffffff;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 12px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .submit-btn:hover { background: var(--accent-hover); }
+    .submit-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .status {
+      display: none;
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      border: 1px solid transparent;
+    }
+
+    .status.ok {
+      display: block;
+      background: var(--success-bg);
+      color: var(--success-ink);
+      border-color: var(--success-border);
+    }
+
+    .status.err {
+      display: block;
+      background: var(--error-bg);
+      color: var(--error-ink);
+      border-color: var(--error-border);
+    }
+
+    .footer-note {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .footer-note a {
+      color: var(--accent-hover);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .footer-note a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="brand" href="/">
+        <img src="/images/app-icon.png" alt="PrayerBar" />
+        <span>PrayerBar</span>
+      </a>
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button type="button" id="btn-tr" class="active">TR</button>
+        <button type="button" id="btn-en">EN</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h1 id="title">Sorun Bildir &amp; Geri Bildirim</h1>
+      <p class="subtitle" id="subtitle">Karşılaştığınız hataları, vakit/konum sorunlarını veya özellik önerilerinizi doğrudan geliştiriciye iletebilirsiniz.</p>
+
+      <div class="meta-pill" id="meta-pill">Sürüm: v2.4.5.0</div>
+
+      <form id="feedback-form" action="https://formsubmit.co/ooemir23@gmail.com" method="POST">
+        <input type="hidden" name="_subject" id="hidden-subject" value="PrayerBar Geri Bildirim" />
+        <input type="hidden" name="_template" value="table" />
+        <input type="hidden" name="_captcha" value="false" />
+        <input type="hidden" name="app_version" id="hidden-version" value="2.4.5.0" />
+        <input type="hidden" name="app_language" id="hidden-lang" value="tr" />
+        <input type="hidden" name="system_info" id="hidden-sys" value="" />
+        <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
+
+        <div class="field">
+          <label for="category" id="lbl-category">Konu</label>
+          <select id="category" name="category" required>
+            <option value="Hata Bildirimi / Bug Report" id="opt-bug">Hata Bildirimi</option>
+            <option value="Özellik Önerisi / Feature Request" id="opt-feat">Özellik Önerisi</option>
+            <option value="Lisans & Pro / License & Pro" id="opt-lic">Lisans &amp; Pro</option>
+            <option value="Diğer / Other" id="opt-other">Diğer</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="email" id="lbl-email">E-posta Adresiniz (isteğe bağlı, dönüş yapabilmemiz için)</label>
+          <input type="email" id="email" name="email" placeholder="ornek@email.com" />
+        </div>
+
+        <div class="field">
+          <label for="message" id="lbl-message">Mesajınız</label>
+          <textarea id="message" name="message" required placeholder="Sorunu veya önerinizi kısaca açıklayın..."></textarea>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submit-btn">Gönder</button>
+        <div id="status-box" class="status" role="status"></div>
+      </form>
+    </div>
+
+    <div class="footer-note">
+      <span id="mailto-prefix">Doğrudan e-posta göndermek için:</span>
+      <a id="mailto-link" href="mailto:ooemir23@gmail.com?subject=PrayerBar%20Feedback">ooemir23@gmail.com</a>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const version = (params.get("v") || "2.4.5.0").replace(/[^0-9A-Za-z._-]/g, "");
+      const paramLang = (params.get("lang") || "").toLowerCase();
+      let currentLang = paramLang === "tr" ? "tr" : (paramLang === "en" ? "en" : ((navigator.language || "").toLowerCase().startsWith("tr") ? "tr" : "en"));
+
+      const copy = {
+        tr: {
+          pageTitle: "PrayerBar — Sorun Bildir & Geri Bildirim",
+          title: "Sorun Bildir & Geri Bildirim",
+          subtitle: "Karşılaştığınız hataları, vakit/konum sorunlarını veya özellik önerilerinizi doğrudan geliştiriciye iletebilirsiniz.",
+          meta: "Sürüm: v" + version,
+          category: "Konu",
+          optBug: "Hata Bildirimi",
+          optFeat: "Özellik Önerisi",
+          optLic: "Lisans & Pro",
+          optOther: "Diğer",
+          email: "E-posta Adresiniz (isteğe bağlı, dönüş yapabilmemiz için)",
+          emailPh: "ornek@email.com",
+          message: "Mesajınız",
+          messagePh: "Sorunu veya önerinizi kısaca açıklayın...",
+          submit: "Gönder",
+          sending: "Gönderiliyor...",
+          sentOk: "Teşekkürler! Mesajınız geliştiriciye iletildi.",
+          sentErr: "Gönderim sırasında bir sorun oluştu. Lütfen aşağıdaki e-posta bağlantısını kullanın.",
+          mailtoPrefix: "Doğrudan e-posta göndermek için:"
+        },
+        en: {
+          pageTitle: "PrayerBar — Report Issue & Feedback",
+          title: "Report Issue & Feedback",
+          subtitle: "Send bug reports, prayer time/location issues, or feature suggestions directly to the developer.",
+          meta: "Version: v" + version,
+          category: "Topic",
+          optBug: "Bug Report",
+          optFeat: "Feature Request",
+          optLic: "License & Pro",
+          optOther: "Other",
+          email: "Your Email (optional, if you'd like a reply)",
+          emailPh: "you@example.com",
+          message: "Message",
+          messagePh: "Briefly describe the issue or suggestion...",
+          submit: "Send Feedback",
+          sending: "Sending...",
+          sentOk: "Thank you! Your feedback has been sent to the developer.",
+          sentErr: "Could not send right now. Please use the direct email link below.",
+          mailtoPrefix: "Or email directly:"
+        }
+      };
+
+      const hiddenVersion = document.getElementById("hidden-version");
+      const hiddenLang = document.getElementById("hidden-lang");
+      const hiddenSys = document.getElementById("hidden-sys");
+      const hiddenSubject = document.getElementById("hidden-subject");
+      hiddenVersion.value = version;
+      hiddenSys.value = navigator.userAgent;
+
+      function applyLang(lang) {
+        currentLang = lang;
+        document.documentElement.lang = lang;
+        const c = copy[lang];
+        document.title = c.pageTitle;
+        document.getElementById("title").textContent = c.title;
+        document.getElementById("subtitle").textContent = c.subtitle;
+        document.getElementById("meta-pill").textContent = c.meta;
+        document.getElementById("lbl-category").textContent = c.category;
+        document.getElementById("opt-bug").textContent = c.optBug;
+        document.getElementById("opt-feat").textContent = c.optFeat;
+        document.getElementById("opt-lic").textContent = c.optLic;
+        document.getElementById("opt-other").textContent = c.optOther;
+        document.getElementById("lbl-email").textContent = c.email;
+        document.getElementById("email").placeholder = c.emailPh;
+        document.getElementById("lbl-message").textContent = c.message;
+        document.getElementById("message").placeholder = c.messagePh;
+        document.getElementById("submit-btn").textContent = c.submit;
+        document.getElementById("mailto-prefix").textContent = c.mailtoPrefix;
+        document.getElementById("btn-tr").classList.toggle("active", lang === "tr");
+        document.getElementById("btn-en").classList.toggle("active", lang === "en");
+        hiddenLang.value = lang;
+        hiddenSubject.value = "PrayerBar v" + version + " - " + (lang === "tr" ? "Geri Bildirim" : "Feedback");
+        document.getElementById("mailto-link").href =
+          "mailto:ooemir23@gmail.com?subject=" + encodeURIComponent("PrayerBar v" + version + " Feedback");
+      }
+
+      document.getElementById("btn-tr").addEventListener("click", function () { applyLang("tr"); });
+      document.getElementById("btn-en").addEventListener("click", function () { applyLang("en"); });
+      applyLang(currentLang);
+
+      const form = document.getElementById("feedback-form");
+      const btn = document.getElementById("submit-btn");
+      const statusBox = document.getElementById("status-box");
+
+      form.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const c = copy[currentLang];
+        btn.disabled = true;
+        btn.textContent = c.sending;
+        statusBox.className = "status";
+        statusBox.textContent = "";
+
+        try {
+          const data = new FormData(form);
+          const resp = await fetch("https://formsubmit.co/ajax/ooemir23@gmail.com", {
+            method: "POST",
+            headers: { "Accept": "application/json" },
+            body: data
+          });
+          const json = await resp.json().catch(function () { return {}; });
+          if (resp.ok && (json.success === "true" || json.success === true)) {
+            statusBox.className = "status ok";
+            statusBox.textContent = c.sentOk;
+            form.reset();
+            hiddenVersion.value = version;
+            hiddenLang.value = currentLang;
+            hiddenSys.value = navigator.userAgent;
+          } else {
+            throw new Error("submit failed");
+          }
+        } catch (err) {
+          statusBox.className = "status err";
+          statusBox.textContent = c.sentErr;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = c.submit;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

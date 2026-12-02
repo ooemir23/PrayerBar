@@ -66,6 +66,7 @@ enum CtrlId : WORD {
     IDC_DONATE_25_BTN = 109,
     IDC_DONATE_50_BTN = 110,
     IDC_DONATE_100_BTN = 111,
+    IDC_FEEDBACK_BTN = 112,
 
     // Tab 0 (Görünüm)
     IDC_STYLE_COMBO = 200,
@@ -727,6 +728,9 @@ void SettingsWindow::CreateControls() {
         ShowWindow(donateAmtBtns_[i], SW_SHOW);
         AnnotateAccessible(donateAmtBtns_[i], ROLE_SYSTEM_LINK, STATE_SYSTEM_FOCUSABLE);
     }
+    feedbackBtn_ = makeBtn(-1, IDC_FEEDBACK_BTN, 82, 765, 120, 26, Tr(lang, StrId::SidebarFeedback));
+    ShowWindow(feedbackBtn_, SW_SHOW);
+    AnnotateAccessible(feedbackBtn_, ROLE_SYSTEM_LINK, STATE_SYSTEM_FOCUSABLE);
 
     footerInfo_ = makeLabel(-1, kContentX, 768, 560, 22, Tr(lang, StrId::FooterAutoSave), false, true);
     ShowWindow(footerInfo_, SW_SHOW);
@@ -1653,7 +1657,7 @@ void SettingsWindow::PaintBackgroundAndCards(HDC hdc, int width, int height) {
                               gdip::kStringAlignmentNear, gdip::kStringAlignmentCenter);
             gdip::DrawTextBox(g, std::wstring(L"v") + commercial::kAppVersionW, dispFam, 11.5f * s, false, pal.textMuted,
                               16.0f * s, static_cast<float>(height) - 34.0f * s,
-                              (static_cast<float>(kSidebarW) - 32.0f) * s, 20.0f * s,
+                              64.0f * s, 20.0f * s,
                               gdip::kStringAlignmentNear, gdip::kStringAlignmentCenter);
             gdip::DrawTextBoxWrap(g, Tr(settings_.language, StrId::SidebarDonateNote), dispFam, 11.2f * s, false, pal.textMuted,
                                   14.0f * s, 444.0f * s, (static_cast<float>(kSidebarW) - 28.0f) * s, 64.0f * s,
@@ -1831,8 +1835,9 @@ void SettingsWindow::PaintOwnerPushButton(DRAWITEMSTRUCT* dis) {
     bool canAnnual = LicenseManager::CanPurchaseAnnual(tier);
     bool canLifetime = LicenseManager::CanPurchaseLifetime(tier);
     bool isDonateAmtBtn = (id >= IDC_DONATE_25_BTN && id <= IDC_DONATE_100_BTN);
+    bool isFeedbackBtn = (id == IDC_FEEDBACK_BTN);
     uint32_t donateCol = isDark_ ? 0xFFF472B6u : 0xFFDB2777u;
-    uint32_t parentBg = isDonateAmtBtn
+    uint32_t parentBg = (isDonateAmtBtn || isFeedbackBtn)
         ? pal.bgSidebar
         : ((id == IDC_PRO_BUY_LIFETIME)
             ? (canLifetime ? pal.bgHighlight : pal.bgCardAlt)
@@ -1845,6 +1850,12 @@ void SettingsWindow::PaintOwnerPushButton(DRAWITEMSTRUCT* dis) {
         fill = pal.isDark ? 0xFF1B2631u : 0xFFE8EFF1u;
         border = pal.borderSubtle;
         fg = theme::WithAlpha(0x96u, pal.textMuted);
+    } else if (isFeedbackBtn) {
+        fill = pressed
+            ? pal.bgBtnPressed
+            : (hovered ? pal.bgNavHover : pal.bgSidebar);
+        border = hovered ? pal.border : pal.bgSidebar;
+        fg = hovered ? pal.textPrimary : pal.textMuted;
     } else if (isDonateAmtBtn) {
         fill = pressed
             ? pal.bgBtnPressed
@@ -1903,9 +1914,13 @@ void SettingsWindow::PaintOwnerPushButton(DRAWITEMSTRUCT* dis) {
             gdip::StrokeRoundedRect(g, 0.5f, 0.5f, w - 1.0f, h - 1.0f, 6.0f * s, border, presetActive ? 1.3f : 1.0f);
 
             void* fam = gdip::CreateBestUiFontFamily(false);
-            gdip::DrawTextBox(g, label, fam, (isDonateAmtBtn ? 12.5f : 13.0f) * s, (accentBtn && !disabled) || presetActive || isDonateAmtBtn, fg,
+            float fontPx = isFeedbackBtn ? 11.5f : (isDonateAmtBtn ? 12.5f : 13.0f);
+            bool isBold = !isFeedbackBtn && ((accentBtn && !disabled) || presetActive || isDonateAmtBtn);
+            std::wstring drawLabel = isFeedbackBtn ? (label + L" \u2197") : label;
+            gdip::DrawTextBox(g, drawLabel, fam, fontPx * s, isBold, fg,
                               4.0f * s, 0.0f, w - 8.0f * s, static_cast<float>(h),
-                              gdip::kStringAlignmentCenter, gdip::kStringAlignmentCenter);
+                              isFeedbackBtn ? gdip::kStringAlignmentFar : gdip::kStringAlignmentCenter,
+                              gdip::kStringAlignmentCenter);
             if (fam) gdip::GdipDeleteFontFamily(fam);
             gdip::GdipDeleteGraphics(g);
         }
@@ -2199,6 +2214,13 @@ void SettingsWindow::HandleCommand(WORD id, WORD code, HWND ctrl) {
             uris[2] = commercial::kKreosusDonate10UsdUri;
         }
         ShellExecuteW(hwnd_, L"open", uris[id - IDC_DONATE_25_BTN], nullptr, nullptr, SW_SHOWNORMAL);
+        return;
+    }
+
+    if (id == IDC_FEEDBACK_BTN && code == BN_CLICKED) {
+        std::wstring url = std::wstring(commercial::kFeedbackFormUri) + L"?v=" + commercial::kAppVersionW +
+            L"&lang=" + (ResolveEffectiveLanguage(settings_.language) == AppLanguage::Turkish ? L"tr" : L"en");
+        ShellExecuteW(hwnd_, L"open", url.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
         return;
     }
 

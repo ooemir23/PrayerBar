@@ -25,5 +25,6 @@ inline constexpr const wchar_t* kKreosusDonate250TryUri = L"https://kreosus.com/
 inline constexpr const wchar_t* kKreosusDonate3UsdUri = L"https://kreosus.com/pay/pl_MAUCfKq7lmwuwneb";
 inline constexpr const wchar_t* kKreosusDonate5UsdUri = L"https://kreosus.com/pay/pl_KUc00MO601XDMgz1";
 inline constexpr const wchar_t* kKreosusDonate10UsdUri = L"https://kreosus.com/pay/pl_2RxlydFVxLcLCZuq";
+inline constexpr const wchar_t* kFeedbackFormUri = L"https://prayerbar.ooemir.com/feedback.html";
 
 } // namespace vakit::commercial

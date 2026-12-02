@@ -299,7 +299,8 @@ enum class StrId : int {
     TrayLargeDigits,
     ChkTrayMin99,
     SidebarDonate,
-    SidebarDonateNote
+    SidebarDonateNote,
+    SidebarFeedback
 };
 
 AppLanguage ResolveEffectiveLanguage(AppLanguage configured);

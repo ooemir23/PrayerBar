@@ -134,6 +134,7 @@ private:
     HWND tabBtns_[6]{};
     HWND donateBtn_ = nullptr;
     HWND donateAmtBtns_[3]{};
+    HWND feedbackBtn_ = nullptr;
     HWND previewBox_ = nullptr;
     HWND footerInfo_ = nullptr;
     HWND okBtn_ = nullptr;
