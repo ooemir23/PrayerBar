@@ -3,12 +3,13 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PrayerBar — Sorun Bildir &amp; Geri Bildirim</title>
-  <meta name="description" content="PrayerBar uygulaması için hata bildirimi, özellik önerisi ve geri bildirim formu." />
+  <title>PrayerBar — Tavsiye &amp; Sorun Bildir</title>
+  <meta name="description" content="PrayerBar uygulaması için öneri, tavsiye ve sorun bildirim formu." />
   <link rel="canonical" href="https://prayerbar.ooemir.com/feedback.html" />
   <link rel="icon" type="image/png" href="/favicon.png" />
   <style>
     :root {
+      color-scheme: light dark;
       --bg: #f3f3f3;
       --surface: #ffffff;
       --surface-soft: #f7f8fa;
@@ -78,6 +79,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
       margin-bottom: 16px;
     }
 
@@ -97,30 +99,18 @@
       border-radius: 8px;
     }
 
-    .lang-toggle {
-      display: inline-flex;
-      gap: 4px;
+    .lang-select {
+      width: auto;
+      min-width: 148px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 3px;
-    }
-
-    .lang-toggle button {
-      border: 0;
-      background: transparent;
-      color: var(--ink-secondary);
-      font: inherit;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 6px;
+      padding: 6px 10px;
       cursor: pointer;
-    }
-
-    .lang-toggle button.active {
-      background: var(--accent);
-      color: #ffffff;
     }
 
     .card {
@@ -168,7 +158,7 @@
       margin-bottom: 16px;
     }
 
-    select, input[type="email"], textarea {
+    .field select, input[type="email"], textarea {
       width: 100%;
       font: inherit;
       font-size: 14px;
@@ -183,6 +173,11 @@
 
     select:focus, input[type="email"]:focus, textarea:focus {
       border-color: var(--border-focus);
+    }
+
+    button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible {
+      outline: 2px solid var(--border-focus);
+      outline-offset: 2px;
     }
 
     textarea {
@@ -253,15 +248,25 @@
         <img src="/images/app-icon.png" alt="PrayerBar" />
         <span>PrayerBar</span>
       </a>
-      <div class="lang-toggle" role="group" aria-label="Language">
-        <button type="button" id="btn-tr" class="active">TR</button>
-        <button type="button" id="btn-en">EN</button>
-      </div>
+      <select id="lang-select" class="lang-select" aria-label="Language">
+        <option value="tr">Türkçe</option>
+        <option value="en">English</option>
+        <option value="ar">العربية</option>
+        <option value="de">Deutsch</option>
+        <option value="fr">Français</option>
+        <option value="id">Bahasa Indonesia</option>
+        <option value="ur">اردو</option>
+        <option value="bn">বাংলা</option>
+        <option value="ms">Bahasa Melayu</option>
+        <option value="fa">فارسی</option>
+        <option value="ru">Русский</option>
+        <option value="es">Español</option>
+      </select>
     </div>
 
     <div class="card">
-      <h1 id="title">Sorun Bildir &amp; Geri Bildirim</h1>
-      <p class="subtitle" id="subtitle">Karşılaştığınız hataları, vakit/konum sorunlarını veya özellik önerilerinizi doğrudan geliştiriciye iletebilirsiniz.</p>
+      <h1 id="title">Tavsiye &amp; Sorun Bildir</h1>
+      <p class="subtitle" id="subtitle">Tavsiyelerinizi, özellik önerilerinizi veya karşılaştığınız hataları doğrudan geliştiriciye iletebilirsiniz.</p>
 
       <div class="meta-pill" id="meta-pill">Sürüm: v2.4.5.0</div>
 
@@ -277,8 +282,8 @@
         <div class="field">
           <label for="category" id="lbl-category">Konu</label>
           <select id="category" name="category" required>
+            <option value="Tavsiye / Özellik Önerisi (Suggestion)" id="opt-feat">Tavsiye / Özellik Önerisi</option>
             <option value="Hata Bildirimi / Bug Report" id="opt-bug">Hata Bildirimi</option>
-            <option value="Özellik Önerisi / Feature Request" id="opt-feat">Özellik Önerisi</option>
             <option value="Lisans & Pro / License & Pro" id="opt-lic">Lisans &amp; Pro</option>
             <option value="Diğer / Other" id="opt-other">Diğer</option>
           </select>
@@ -291,7 +296,7 @@
 
         <div class="field">
           <label for="message" id="lbl-message">Mesajınız</label>
-          <textarea id="message" name="message" required placeholder="Sorunu veya önerinizi kısaca açıklayın..."></textarea>
+          <textarea id="message" name="message" required placeholder="Tavsiyenizi veya karşılaştığınız sorunu kısaca yazın..."></textarea>
         </div>
 
         <button type="submit" class="submit-btn" id="submit-btn">Gönder</button>
@@ -307,26 +312,32 @@
 
   <script>
     (function () {
+      const supported = ["tr", "en", "ar", "de", "fr", "id", "ur", "bn", "ms", "fa", "ru", "es"];
+      const rtlLangs = new Set(["ar", "ur", "fa"]);
+
       const params = new URLSearchParams(window.location.search);
-      const version = (params.get("v") || "2.4.5.0").replace(/[^0-9A-Za-z._-]/g, "");
-      const paramLang = (params.get("lang") || "").toLowerCase();
-      let currentLang = paramLang === "tr" ? "tr" : (paramLang === "en" ? "en" : ((navigator.language || "").toLowerCase().startsWith("tr") ? "tr" : "en"));
+      const version = (params.get("v") || "2.4.5.0").replace(/[^0-9A-Za-z._-]/g, "") || "2.4.5.0";
+      const paramLang = (params.get("lang") || "").toLowerCase().slice(0, 2);
+      const navLang = (navigator.language || "en").toLowerCase().slice(0, 2);
+      let currentLang = supported.includes(paramLang)
+        ? paramLang
+        : (supported.includes(navLang) ? navLang : "en");
 
       const copy = {
         tr: {
-          pageTitle: "PrayerBar — Sorun Bildir & Geri Bildirim",
-          title: "Sorun Bildir & Geri Bildirim",
-          subtitle: "Karşılaştığınız hataları, vakit/konum sorunlarını veya özellik önerilerinizi doğrudan geliştiriciye iletebilirsiniz.",
+          pageTitle: "PrayerBar — Tavsiye & Sorun Bildir",
+          title: "Tavsiye & Sorun Bildir",
+          subtitle: "Tavsiyelerinizi, özellik önerilerinizi veya karşılaştığınız hataları doğrudan geliştiriciye iletebilirsiniz.",
           meta: "Sürüm: v" + version,
           category: "Konu",
+          optFeat: "Tavsiye / Özellik Önerisi",
           optBug: "Hata Bildirimi",
-          optFeat: "Özellik Önerisi",
           optLic: "Lisans & Pro",
           optOther: "Diğer",
           email: "E-posta Adresiniz (isteğe bağlı, dönüş yapabilmemiz için)",
           emailPh: "ornek@email.com",
           message: "Mesajınız",
-          messagePh: "Sorunu veya önerinizi kısaca açıklayın...",
+          messagePh: "Tavsiyenizi veya karşılaştığınız sorunu kısaca yazın...",
           submit: "Gönder",
           sending: "Gönderiliyor...",
           sentOk: "Teşekkürler! Mesajınız geliştiriciye iletildi.",
@@ -334,24 +345,224 @@
           mailtoPrefix: "Doğrudan e-posta göndermek için:"
         },
         en: {
-          pageTitle: "PrayerBar — Report Issue & Feedback",
-          title: "Report Issue & Feedback",
-          subtitle: "Send bug reports, prayer time/location issues, or feature suggestions directly to the developer.",
+          pageTitle: "PrayerBar — Suggestions & Bug Reports",
+          title: "Suggestions & Bug Reports",
+          subtitle: "Send feature suggestions, recommendations, or bug reports directly to the developer.",
           meta: "Version: v" + version,
           category: "Topic",
+          optFeat: "Suggestion / Feature Request",
           optBug: "Bug Report",
-          optFeat: "Feature Request",
           optLic: "License & Pro",
           optOther: "Other",
           email: "Your Email (optional, if you'd like a reply)",
           emailPh: "you@example.com",
           message: "Message",
-          messagePh: "Briefly describe the issue or suggestion...",
+          messagePh: "Briefly share your suggestion or describe the issue...",
           submit: "Send Feedback",
           sending: "Sending...",
           sentOk: "Thank you! Your feedback has been sent to the developer.",
           sentErr: "Could not send right now. Please use the direct email link below.",
           mailtoPrefix: "Or email directly:"
+        },
+        ar: {
+          pageTitle: "PrayerBar — اقتراح وإبلاغ عن مشكلة",
+          title: "اقتراح وإبلاغ عن مشكلة",
+          subtitle: "يمكنك إرسال اقتراحاتك أو الإبلاغ عن أي مشكلة مباشرة إلى المطور.",
+          meta: "الإصدار: v" + version,
+          category: "الموضوع",
+          optFeat: "اقتراح / ميزة جديدة",
+          optBug: "الإبلاغ عن مشكلة",
+          optLic: "الترخيص و Pro",
+          optOther: "أخرى",
+          email: "بريدك الإلكتروني (اختياري للرد عليك)",
+          emailPh: "name@example.com",
+          message: "رسالتك",
+          messagePh: "اكتب اقتراحك أو اشرح المشكلة بإيجاز...",
+          submit: "إرسال",
+          sending: "جارٍ الإرسال...",
+          sentOk: "شكرًا لك! تم إرسال رسالتك إلى المطور.",
+          sentErr: "تعذر الإرسال حاليًا. يرجى استخدام رابط البريد الإلكتروني أدناه.",
+          mailtoPrefix: "أو راسلنا مباشرة عبر البريد:"
+        },
+        de: {
+          pageTitle: "PrayerBar — Vorschlag & Problem melden",
+          title: "Vorschlag & Problem melden",
+          subtitle: "Senden Sie Funktionswünsche, Empfehlungen oder Fehlerberichte direkt an den Entwickler.",
+          meta: "Version: v" + version,
+          category: "Thema",
+          optFeat: "Vorschlag / Funktionswunsch",
+          optBug: "Fehler melden",
+          optLic: "Lizenz & Pro",
+          optOther: "Sonstiges",
+          email: "Ihre E-Mail (optional, für eine Antwort)",
+          emailPh: "name@beispiel.de",
+          message: "Nachricht",
+          messagePh: "Beschreiben Sie kurz Ihren Vorschlag oder das Problem...",
+          submit: "Senden",
+          sending: "Wird gesendet...",
+          sentOk: "Vielen Dank! Ihre Nachricht wurde an den Entwickler gesendet.",
+          sentErr: "Senden fehlgeschlagen. Bitte nutzen Sie den direkten E-Mail-Link unten.",
+          mailtoPrefix: "Oder direkt per E-Mail:"
+        },
+        fr: {
+          pageTitle: "PrayerBar — Suggérer & Signaler un problème",
+          title: "Suggérer & Signaler un problème",
+          subtitle: "Envoyez vos suggestions, idées ou rapports de bogues directement au développeur.",
+          meta: "Version : v" + version,
+          category: "Sujet",
+          optFeat: "Suggestion / Idée",
+          optBug: "Signaler un bug",
+          optLic: "Licence & Pro",
+          optOther: "Autre",
+          email: "Votre e-mail (facultatif, pour vous répondre)",
+          emailPh: "nom@exemple.fr",
+          message: "Message",
+          messagePh: "Décrivez brièvement votre suggestion ou le problème...",
+          submit: "Envoyer",
+          sending: "Envoi en cours...",
+          sentOk: "Merci ! Votre message a bien été envoyé au développeur.",
+          sentErr: "Échec de l'envoi. Veuillez utiliser le lien e-mail ci-dessous.",
+          mailtoPrefix: "Ou envoyez un e-mail directement :"
+        },
+        id: {
+          pageTitle: "PrayerBar — Saran & Laporkan Masalah",
+          title: "Saran & Laporkan Masalah",
+          subtitle: "Kirimkan saran fitur atau laporan kendala langsung kepada pengembang.",
+          meta: "Versi: v" + version,
+          category: "Topik",
+          optFeat: "Saran / Permintaan Fitur",
+          optBug: "Laporan Bug",
+          optLic: "Lisensi & Pro",
+          optOther: "Lainnya",
+          email: "Email Anda (opsional, untuk balasan)",
+          emailPh: "nama@contoh.com",
+          message: "Pesan",
+          messagePh: "Jelaskan saran atau kendala Anda secara singkat...",
+          submit: "Kirim",
+          sending: "Mengirim...",
+          sentOk: "Terima kasih! Pesan Anda telah dikirim ke pengembang.",
+          sentErr: "Gagal mengirim saat ini. Silakan gunakan tautan email di bawah.",
+          mailtoPrefix: "Atau kirim email langsung:"
+        },
+        ur: {
+          pageTitle: "PrayerBar — تجویز اور مسئلہ بتائیں",
+          title: "تجویز اور مسئلہ بتائیں",
+          subtitle: "اپنی تجاویز، نئی خصوصیات کی درخواستیں یا کسی بھی خرابی کی اطلاع براہِ راست ڈویلپر کو بھیجیں۔",
+          meta: "ورژن: v" + version,
+          category: "موضوع",
+          optFeat: "تجویز / نئی سہولت",
+          optBug: "خرابی کی اطلاع",
+          optLic: "لائسنس اور Pro",
+          optOther: "دیگر",
+          email: "آپ کا ای میل (اختیاری، جواب کے لیے)",
+          emailPh: "name@example.com",
+          message: "پیغام",
+          messagePh: "اپنی تجویز یا مسئلہ مختصراً تحریر کریں...",
+          submit: "بھیجیں",
+          sending: "بھیجا جا رہا ہے...",
+          sentOk: "شکریہ! آپ کا پیغام ڈویلپر کو بھیج دیا گیا ہے۔",
+          sentErr: "اس وقت بھیجنے میں مسئلہ پیش آیا۔ براہ کرم نیچے دیا گیا ای میل لنک استعمال کریں۔",
+          mailtoPrefix: "یا براہِ راست ای میل کریں:"
+        },
+        bn: {
+          pageTitle: "PrayerBar — পরামর্শ ও সমস্যা জানান",
+          title: "পরামর্শ ও সমস্যা জানান",
+          subtitle: "আপনার পরামর্শ, নতুন ফিচারের অনুরোধ বা যেকোনো সমস্যা সরাসরি ডেভেলপারকে জানান।",
+          meta: "সংস্করণ: v" + version,
+          category: "বিষয়",
+          optFeat: "পরামর্শ / ফিচার অনুরোধ",
+          optBug: "সমস্যা রিপোর্ট",
+          optLic: "লাইসেন্স ও Pro",
+          optOther: "অন্যান্য",
+          email: "আপনার ইমেইল (ঐচ্ছিক, উত্তরের জন্য)",
+          emailPh: "name@example.com",
+          message: "বার্তা",
+          messagePh: "সংক্ষেপে আপনার পরামর্শ বা সমস্যার বিবরণ লিখুন...",
+          submit: "পাঠান",
+          sending: "পাঠানো হচ্ছে...",
+          sentOk: "ধন্যবাদ! আপনার বার্তা ডেভেলপারের কাছে পাঠানো হয়েছে।",
+          sentErr: "এই মুহূর্তে পাঠানো যায়নি। অনুগ্রহ করে নিচের ইমেইল লিংক ব্যবহার করুন।",
+          mailtoPrefix: "অথবা সরাসরি ইমেইল করুন:"
+        },
+        ms: {
+          pageTitle: "PrayerBar — Cadangan & Lapor Isu",
+          title: "Cadangan & Lapor Isu",
+          subtitle: "Hantar cadangan ciri atau laporan masalah terus kepada pembangun.",
+          meta: "Versi: v" + version,
+          category: "Topik",
+          optFeat: "Cadangan / Permintaan Ciri",
+          optBug: "Laporan Ralat",
+          optLic: "Lesen & Pro",
+          optOther: "Lain-lain",
+          email: "E-mel Anda (pilihan, untuk maklum balas)",
+          emailPh: "nama@contoh.com",
+          message: "Mesej",
+          messagePh: "Nyatakan cadangan atau masalah anda secara ringkas...",
+          submit: "Hantar",
+          sending: "Sedang menghantar...",
+          sentOk: "Terima kasih! Mesej anda telah dihantar kepada pembangun.",
+          sentErr: "Tidak dapat menghantar buat masa ini. Sila guna pautan e-mel di bawah.",
+          mailtoPrefix: "Atau e-mel terus:"
+        },
+        fa: {
+          pageTitle: "PrayerBar — پیشنهاد و گزارش مشکل",
+          title: "پیشنهاد و گزارش مشکل",
+          subtitle: "پیشنهادها، ایده‌ها یا مشکلات برنامه را مستقیماً برای توسعه‌دهنده ارسال کنید.",
+          meta: "نسخه: v" + version,
+          category: "موضوع",
+          optFeat: "پیشنهاد / ویژگی جدید",
+          optBug: "گزارش مشکل",
+          optLic: "مجوز و Pro",
+          optOther: "سایر",
+          email: "ایمیل شما (اختیاری، برای پاسخ)",
+          emailPh: "name@example.com",
+          message: "پیام شما",
+          messagePh: "پیشنهاد یا مشکل خود را به‌طور خلاصه بنویسید...",
+          submit: "ارسال",
+          sending: "در حال ارسال...",
+          sentOk: "سپاسگزاریم! پیام شما برای توسعه‌دهنده ارسال شد.",
+          sentErr: "در حال حاضر ارسال انجام نشد. لطفاً از لینک ایمیل زیر استفاده کنید.",
+          mailtoPrefix: "یا ارسال مستقیم ایمیل:"
+        },
+        ru: {
+          pageTitle: "PrayerBar — Предложение и сообщение об ошибке",
+          title: "Предложение и сообщение об ошибке",
+          subtitle: "Отправьте предложения по улучшению или сообщите об ошибке напрямую разработчику.",
+          meta: "Версия: v" + version,
+          category: "Тема",
+          optFeat: "Предложение / Идея",
+          optBug: "Сообщение об ошибке",
+          optLic: "Лицензия и Pro",
+          optOther: "Другое",
+          email: "Ваш e-mail (необязательно, для ответа)",
+          emailPh: "name@example.com",
+          message: "Сообщение",
+          messagePh: "Кратко опишите ваше предложение или проблему...",
+          submit: "Отправить",
+          sending: "Отправка...",
+          sentOk: "Спасибо! Ваше сообщение отправлено разработчику.",
+          sentErr: "Не удалось отправить сейчас. Пожалуйста, воспользуйтесь ссылкой ниже.",
+          mailtoPrefix: "Или напишите напрямую:"
+        },
+        es: {
+          pageTitle: "PrayerBar — Sugerencias y Reportes",
+          title: "Sugerencias y Reportes",
+          subtitle: "Envía sugerencias de funciones o reportes de errores directamente al desarrollador.",
+          meta: "Versión: v" + version,
+          category: "Asunto",
+          optFeat: "Sugerencia / Nueva función",
+          optBug: "Reportar un error",
+          optLic: "Licencia y Pro",
+          optOther: "Otro",
+          email: "Tu correo (opcional, si deseas respuesta)",
+          emailPh: "tu@ejemplo.com",
+          message: "Mensaje",
+          messagePh: "Describe brevemente tu sugerencia o el problema...",
+          submit: "Enviar",
+          sending: "Enviando...",
+          sentOk: "¡Gracias! Tu mensaje ha sido enviado al desarrollador.",
+          sentErr: "No se pudo enviar ahora. Por favor usa el enlace de correo abajo.",
+          mailtoPrefix: "O escribe directamente a:"
         }
       };
 
@@ -359,20 +570,22 @@
       const hiddenLang = document.getElementById("hidden-lang");
       const hiddenSys = document.getElementById("hidden-sys");
       const hiddenSubject = document.getElementById("hidden-subject");
+      const langSelect = document.getElementById("lang-select");
       hiddenVersion.value = version;
       hiddenSys.value = navigator.userAgent;
 
       function applyLang(lang) {
-        currentLang = lang;
-        document.documentElement.lang = lang;
-        const c = copy[lang];
+        currentLang = supported.includes(lang) ? lang : "en";
+        document.documentElement.lang = currentLang;
+        document.documentElement.dir = rtlLangs.has(currentLang) ? "rtl" : "ltr";
+        const c = copy[currentLang];
         document.title = c.pageTitle;
         document.getElementById("title").textContent = c.title;
         document.getElementById("subtitle").textContent = c.subtitle;
         document.getElementById("meta-pill").textContent = c.meta;
         document.getElementById("lbl-category").textContent = c.category;
-        document.getElementById("opt-bug").textContent = c.optBug;
         document.getElementById("opt-feat").textContent = c.optFeat;
+        document.getElementById("opt-bug").textContent = c.optBug;
         document.getElementById("opt-lic").textContent = c.optLic;
         document.getElementById("opt-other").textContent = c.optOther;
         document.getElementById("lbl-email").textContent = c.email;
@@ -381,25 +594,32 @@
         document.getElementById("message").placeholder = c.messagePh;
         document.getElementById("submit-btn").textContent = c.submit;
         document.getElementById("mailto-prefix").textContent = c.mailtoPrefix;
-        document.getElementById("btn-tr").classList.toggle("active", lang === "tr");
-        document.getElementById("btn-en").classList.toggle("active", lang === "en");
-        hiddenLang.value = lang;
-        hiddenSubject.value = "PrayerBar v" + version + " - " + (lang === "tr" ? "Geri Bildirim" : "Feedback");
+        langSelect.value = currentLang;
+        hiddenLang.value = currentLang;
+        hiddenSubject.value = "PrayerBar v" + version + " Feedback (" + currentLang.toUpperCase() + ")";
+        statusBox.className = "status";
+        statusBox.textContent = "";
         document.getElementById("mailto-link").href =
           "mailto:ooemir23@gmail.com?subject=" + encodeURIComponent("PrayerBar v" + version + " Feedback");
       }
 
-      document.getElementById("btn-tr").addEventListener("click", function () { applyLang("tr"); });
-      document.getElementById("btn-en").addEventListener("click", function () { applyLang("en"); });
+      langSelect.addEventListener("change", function () { applyLang(langSelect.value); });
       applyLang(currentLang);
 
       const form = document.getElementById("feedback-form");
       const btn = document.getElementById("submit-btn");
       const statusBox = document.getElementById("status-box");
+      const messageEl = document.getElementById("message");
 
       form.addEventListener("submit", async function (e) {
         e.preventDefault();
         const c = copy[currentLang];
+        const trimmedMsg = messageEl.value.trim();
+        if (!trimmedMsg) {
+          messageEl.value = "";
+          messageEl.focus();
+          return;
+        }
         btn.disabled = true;
         btn.textContent = c.sending;
         statusBox.className = "status";
@@ -420,12 +640,16 @@
             hiddenVersion.value = version;
             hiddenLang.value = currentLang;
             hiddenSys.value = navigator.userAgent;
+            hiddenSubject.value = "PrayerBar v" + version + " Feedback (" + currentLang.toUpperCase() + ")";
           } else {
             throw new Error("submit failed");
           }
         } catch (err) {
           statusBox.className = "status err";
           statusBox.textContent = c.sentErr;
+          document.getElementById("mailto-link").href =
+            "mailto:ooemir23@gmail.com?subject=" + encodeURIComponent("PrayerBar v" + version + " Feedback") +
+            "&body=" + encodeURIComponent(trimmedMsg);
         } finally {
           btn.disabled = false;
           btn.textContent = c.submit;

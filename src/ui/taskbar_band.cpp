@@ -154,12 +154,12 @@ void TaskbarBandWindow::Update(const PrayerCountdownState& state, const AppSetti
     double scale = GetTaskbarScale();
     FormattedTaskbarDisplay display = FormatTaskbar(state, settings);
     wchar_t measBuf[256];
-    swprintf_s(measBuf, L"%ls|%ls|%d|%d|%d|%d|%d|%lld",
-               display.line1.c_str(), display.line2.c_str(),
-               display.hasLine2 ? 1 : 0, display.showPhaseIcon ? 1 : 0,
-               display.showDot ? 1 : 0, settings.showTaskbarLogo ? 1 : 0,
-               static_cast<int>(settings.fontSize),
-               static_cast<long long>(std::llround(scale * 100.0)));
+    _snwprintf_s(measBuf, _countof(measBuf), _TRUNCATE, L"%ls|%ls|%d|%d|%d|%d|%d|%lld",
+                 display.line1.c_str(), display.line2.c_str(),
+                 display.hasLine2 ? 1 : 0, display.showPhaseIcon ? 1 : 0,
+                 display.showDot ? 1 : 0, settings.showTaskbarLogo ? 1 : 0,
+                 static_cast<int>(settings.fontSize),
+                 static_cast<long long>(std::llround(scale * 100.0)));
     std::wstring measSig(measBuf);
     if (forceRedraw || cachedMeasuredWidth_ <= 0 || measSig != lastMeasureSig_) {
         lastMeasureSig_ = std::move(measSig);
@@ -180,15 +180,15 @@ void TaskbarBandWindow::Update(const PrayerCountdownState& state, const AppSetti
     int progressBucket = settings.showProgressBar ? static_cast<int>(std::llround(display.progress * 100.0)) : -1;
 
     wchar_t sigBuf[512];
-    swprintf_s(sigBuf, L"%d|%d|%d|%d|%ls|%ls|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d",
-               placement.x, placement.y, placement.width, placement.height,
-               display.line1.c_str(), display.line2.c_str(),
-               display.showPhaseIcon ? 1 : 0, display.showDot ? 1 : 0,
-               static_cast<int>(display.nextPrayer), display.isUrgent ? 1 : 0,
-               progressBucket, isHovered_ ? 1 : 0, isFlyoutOpen_ ? 1 : 0,
-               isLight ? 1 : 0, useOpaque ? 1 : 0, static_cast<int>(settings.fontSize),
-               settings.useSystemAccentColor ? 1 : 0, static_cast<int>(settings.language),
-               settings.showTaskbarFrame ? 1 : 0, settings.showTaskbarLogo ? 1 : 0);
+    _snwprintf_s(sigBuf, _countof(sigBuf), _TRUNCATE, L"%d|%d|%d|%d|%ls|%ls|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d",
+                 placement.x, placement.y, placement.width, placement.height,
+                 display.line1.c_str(), display.line2.c_str(),
+                 display.showPhaseIcon ? 1 : 0, display.showDot ? 1 : 0,
+                 static_cast<int>(display.nextPrayer), display.isUrgent ? 1 : 0,
+                 progressBucket, isHovered_ ? 1 : 0, isFlyoutOpen_ ? 1 : 0,
+                 isLight ? 1 : 0, useOpaque ? 1 : 0, static_cast<int>(settings.fontSize),
+                 settings.useSystemAccentColor ? 1 : 0, static_cast<int>(settings.language),
+                 settings.showTaskbarFrame ? 1 : 0, settings.showTaskbarLogo ? 1 : 0);
     std::wstring sig(sigBuf);
 
     bool wasVisible = (IsWindowVisible(hwnd_) != FALSE);

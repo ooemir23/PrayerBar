@@ -684,7 +684,13 @@ bool BeginMicrosoftStorePurchaseAsync(
         return false;
     }
 
-    api.roInitialize(0 /* RO_INIT_SINGLETHREADED */);
+    thread_local bool t_roInitialized = false;
+    if (!t_roInitialized) {
+        HRESULT roHr = api.roInitialize(0 /* RO_INIT_SINGLETHREADED */);
+        if (SUCCEEDED(roHr)) {
+            t_roInitialized = true;
+        }
+    }
 
     WinRtHString hsClass = nullptr;
     WinRtHString hsAddon = nullptr;
@@ -723,6 +729,9 @@ bool BeginMicrosoftStorePurchaseAsync(
         auto* handler = new PurchaseCompletedHandler();
         handler->callback = std::move(onDone);
         failHr = op->lpVtbl->put_Completed(op, handler);
+        if (FAILED(failHr)) {
+            onDone = std::move(handler->callback);
+        }
         PurchaseCompletedHandler::ReleaseFn(handler);
         if (FAILED(failHr)) break;
 

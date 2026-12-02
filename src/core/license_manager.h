@@ -37,6 +37,7 @@ private:
 
     std::wstring licensePath_;
     bool useRegistry_ = true;
+    mutable int64_t cachedFirstLaunchDay_ = -1;
     LicenseTier storeTier_ = LicenseTier::Free;  // in-memory only, set from Store each launch
     std::wstring storeExpiryIso_;
 };

@@ -31,8 +31,6 @@ namespace {
 
 constexpr wchar_t kSettingsClassName[] = L"PrayerBarSettingsWindow";
 constexpr UINT_PTR kTimerWorldwideCitySearch = 1;
-constexpr int kBaseW = 980;
-constexpr int kBaseH = 836;
 
 enum class DonateCurrency { Try, Usd };
 
@@ -43,6 +41,24 @@ DonateCurrency DetectDonateCurrency(AppLanguage effectiveLang) {
         return (wcscmp(iso, L"TR") == 0) ? DonateCurrency::Try : DonateCurrency::Usd;
     }
     return (effectiveLang == AppLanguage::Turkish) ? DonateCurrency::Try : DonateCurrency::Usd;
+}
+
+const wchar_t* LanguageIsoCode(AppLanguage lang) {
+    switch (lang) {
+        case AppLanguage::Turkish:    return L"tr";
+        case AppLanguage::English:    return L"en";
+        case AppLanguage::Arabic:     return L"ar";
+        case AppLanguage::German:     return L"de";
+        case AppLanguage::French:     return L"fr";
+        case AppLanguage::Indonesian: return L"id";
+        case AppLanguage::Urdu:       return L"ur";
+        case AppLanguage::Bengali:    return L"bn";
+        case AppLanguage::Malay:      return L"ms";
+        case AppLanguage::Persian:    return L"fa";
+        case AppLanguage::Russian:    return L"ru";
+        case AppLanguage::Spanish:    return L"es";
+        default:                      return L"en";
+    }
 }
 constexpr int kSidebarW = 214;
 constexpr int kContentX = 232;
@@ -316,6 +332,7 @@ void SettingsWindow::OpenOrFocus(int tab) {
     settings_ = settingsStore_.Load();
     isDark_ = !IsAppLight(settings_.themeMode);
     ApplyWin11AppDarkMode(settings_.themeMode);
+    proBusy_ = false;
 
     HINSTANCE hInst = GetModuleHandleW(nullptr);
     POINT pt{};
@@ -327,16 +344,23 @@ void SettingsWindow::OpenOrFocus(int tab) {
 
     UINT dpi = GetDpiForMonitorCompat(mon);
     scale_ = dpi >= 96 ? static_cast<double>(dpi) / 96.0 : 1.0;
-    double workW = static_cast<double>(std::max<LONG>(640, mi.rcWork.right - mi.rcWork.left));
-    double workH = static_cast<double>(std::max<LONG>(540, mi.rcWork.bottom - mi.rcWork.top));
-    scale_ = std::min(scale_, std::min((workW - 24.0) / kBaseW, (workH - 24.0) / kBaseH));
+    DWORD style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX | WS_CLIPCHILDREN;
+    RECT chromeRc{0, 0, 0, 0};
+    AdjustWindowRectEx(&chromeRc, style, FALSE, 0);
+    int chromeW = chromeRc.right - chromeRc.left;
+    int chromeH = chromeRc.bottom - chromeRc.top;
 
-    int winW = static_cast<int>(std::llround(kBaseW * scale_));
-    int winH = static_cast<int>(std::llround(kBaseH * scale_));
+    constexpr int kClientW = 964;
+    constexpr int kClientH = 806;
+    double availW = static_cast<double>(std::max<LONG>(480, (mi.rcWork.right - mi.rcWork.left) - 24 - chromeW));
+    double availH = static_cast<double>(std::max<LONG>(400, (mi.rcWork.bottom - mi.rcWork.top) - 24 - chromeH));
+    scale_ = std::min(scale_, std::min(availW / kClientW, availH / kClientH));
+
+    int winW = static_cast<int>(std::llround(kClientW * scale_)) + chromeW;
+    int winH = static_cast<int>(std::llround(kClientH * scale_)) + chromeH;
     int x = mi.rcWork.left + ((mi.rcWork.right - mi.rcWork.left) - winW) / 2;
     int y = mi.rcWork.top + ((mi.rcWork.bottom - mi.rcWork.top) - winH) / 2;
 
-    DWORD style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX | WS_CLIPCHILDREN;
     hwnd_ = CreateWindowExW(
         0,
         kSettingsClassName,
@@ -728,7 +752,7 @@ void SettingsWindow::CreateControls() {
         ShowWindow(donateAmtBtns_[i], SW_SHOW);
         AnnotateAccessible(donateAmtBtns_[i], ROLE_SYSTEM_LINK, STATE_SYSTEM_FOCUSABLE);
     }
-    feedbackBtn_ = makeBtn(-1, IDC_FEEDBACK_BTN, 82, 765, 120, 26, Tr(lang, StrId::SidebarFeedback));
+    feedbackBtn_ = makeBtn(-1, IDC_FEEDBACK_BTN, 12, 724, 190, 32, Tr(lang, StrId::SidebarFeedback));
     ShowWindow(feedbackBtn_, SW_SHOW);
     AnnotateAccessible(feedbackBtn_, ROLE_SYSTEM_LINK, STATE_SYSTEM_FOCUSABLE);
 
@@ -958,8 +982,8 @@ void SettingsWindow::CreateControls() {
     makeBtn(4, IDC_OPEN_PRO_BTN, kL + 506, 652, 178, 30, Tr(lang, StrId::BtnOpenProWindow));
 
     // ==================== TAB 5: PRO & LİSANS ====================
-    proRestoreBtn_ = makeBtn(5, IDC_PRO_RESTORE_BTN, kContentX + 368, 132, 186, 30, Tr(lang, StrId::BtnRestorePurchases));
-    proManageBtn_ = makeBtn(5, IDC_PRO_MANAGE_BTN, kContentX + 564, 132, 140, 30, Tr(lang, StrId::BtnManageSubscription));
+    proRestoreBtn_ = makeBtn(5, IDC_PRO_RESTORE_BTN, kContentX + 332, 132, 190, 30, Tr(lang, StrId::BtnRestorePurchases));
+    proManageBtn_ = makeBtn(5, IDC_PRO_MANAGE_BTN, kContentX + 530, 132, 174, 30, Tr(lang, StrId::BtnManageSubscription));
     proBuyAnnualBtn_ = makeBtn(5, IDC_PRO_BUY_ANNUAL, kContentX + 18, 444, 317, 34, Tr(lang, StrId::BtnBuyAnnual));
     proBuyLifetimeBtn_ = makeBtn(5, IDC_PRO_BUY_LIFETIME, kContentX + 385, 444, 317, 34, Tr(lang, StrId::BtnBuyLifetime));
 }
@@ -1657,10 +1681,10 @@ void SettingsWindow::PaintBackgroundAndCards(HDC hdc, int width, int height) {
                               gdip::kStringAlignmentNear, gdip::kStringAlignmentCenter);
             gdip::DrawTextBox(g, std::wstring(L"v") + commercial::kAppVersionW, dispFam, 11.5f * s, false, pal.textMuted,
                               16.0f * s, static_cast<float>(height) - 34.0f * s,
-                              64.0f * s, 20.0f * s,
+                              (static_cast<float>(kSidebarW) - 32.0f) * s, 20.0f * s,
                               gdip::kStringAlignmentNear, gdip::kStringAlignmentCenter);
             gdip::DrawTextBoxWrap(g, Tr(settings_.language, StrId::SidebarDonateNote), dispFam, 11.2f * s, false, pal.textMuted,
-                                  14.0f * s, 444.0f * s, (static_cast<float>(kSidebarW) - 28.0f) * s, 64.0f * s,
+                                  14.0f * s, 444.0f * s, (static_cast<float>(kSidebarW) - 28.0f) * s, 96.0f * s,
                                   gdip::kStringAlignmentNear, gdip::kStringAlignmentNear);
 
             // Sekme 4 ile Sekme 5 (Pro & Lisans) arasında yatay ayırıcı + alt çizgi
@@ -1853,9 +1877,11 @@ void SettingsWindow::PaintOwnerPushButton(DRAWITEMSTRUCT* dis) {
     } else if (isFeedbackBtn) {
         fill = pressed
             ? pal.bgBtnPressed
-            : (hovered ? pal.bgNavHover : pal.bgSidebar);
-        border = hovered ? pal.border : pal.bgSidebar;
-        fg = hovered ? pal.textPrimary : pal.textMuted;
+            : (hovered ? pal.bgNavHover : pal.bgCard);
+        border = pressed
+            ? pal.accent
+            : (hovered ? pal.borderAccentSoft : pal.border);
+        fg = hovered ? pal.accent : pal.textPrimary;
     } else if (isDonateAmtBtn) {
         fill = pressed
             ? pal.bgBtnPressed
@@ -1914,12 +1940,12 @@ void SettingsWindow::PaintOwnerPushButton(DRAWITEMSTRUCT* dis) {
             gdip::StrokeRoundedRect(g, 0.5f, 0.5f, w - 1.0f, h - 1.0f, 6.0f * s, border, presetActive ? 1.3f : 1.0f);
 
             void* fam = gdip::CreateBestUiFontFamily(false);
-            float fontPx = isFeedbackBtn ? 11.5f : (isDonateAmtBtn ? 12.5f : 13.0f);
-            bool isBold = !isFeedbackBtn && ((accentBtn && !disabled) || presetActive || isDonateAmtBtn);
+            float fontPx = isFeedbackBtn ? 12.0f : (isDonateAmtBtn ? 12.5f : 13.0f);
+            bool isBold = isFeedbackBtn || (accentBtn && !disabled) || presetActive || isDonateAmtBtn;
             std::wstring drawLabel = isFeedbackBtn ? (label + L" \u2197") : label;
             gdip::DrawTextBox(g, drawLabel, fam, fontPx * s, isBold, fg,
                               4.0f * s, 0.0f, w - 8.0f * s, static_cast<float>(h),
-                              isFeedbackBtn ? gdip::kStringAlignmentFar : gdip::kStringAlignmentCenter,
+                              gdip::kStringAlignmentCenter,
                               gdip::kStringAlignmentCenter);
             if (fam) gdip::GdipDeleteFontFamily(fam);
             gdip::GdipDeleteGraphics(g);
@@ -2219,7 +2245,7 @@ void SettingsWindow::HandleCommand(WORD id, WORD code, HWND ctrl) {
 
     if (id == IDC_FEEDBACK_BTN && code == BN_CLICKED) {
         std::wstring url = std::wstring(commercial::kFeedbackFormUri) + L"?v=" + commercial::kAppVersionW +
-            L"&lang=" + (ResolveEffectiveLanguage(settings_.language) == AppLanguage::Turkish ? L"tr" : L"en");
+            L"&lang=" + LanguageIsoCode(ResolveEffectiveLanguage(settings_.language));
         ShellExecuteW(hwnd_, L"open", url.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
         return;
     }
@@ -2782,6 +2808,13 @@ LRESULT SettingsWindow::WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
         case WM_ERASEBKGND:
             return 1;
 
+        case WM_KEYDOWN:
+            if (wParam == VK_ESCAPE) {
+                CloseNow();
+                return 0;
+            }
+            break;
+
         case WM_PAINT: {
             PAINTSTRUCT ps{};
             HDC hdc = BeginPaint(hWnd, &ps);
@@ -3027,6 +3060,7 @@ LRESULT SettingsWindow::WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
         case WM_DESTROY:
             KillTimer(hWnd, kTimerWorldwideCitySearch);
             hwnd_ = nullptr;
+            proBusy_ = false;
             allCreatedControls_.clear();
             for (auto& vec : tabControls_) vec.clear();
             cardStaticLabels_.clear();

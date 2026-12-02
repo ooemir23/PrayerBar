@@ -59,7 +59,11 @@ bool WriteFileAtomicallyUtf8(const std::wstring& path, const std::string& conten
         return false;
     }
 
-    return MoveFileExW(tmpPath.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != 0;
+    if (MoveFileExW(tmpPath.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) == 0) {
+        DeleteFileW(tmpPath.c_str());
+        return false;
+    }
+    return true;
 }
 
 bool ReadFileUtf8(const std::wstring& path, std::string& outContent) {

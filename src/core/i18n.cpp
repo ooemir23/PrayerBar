@@ -638,7 +638,7 @@ constexpr LangRow kUiStrings[] = {
     // SidebarDonateNote
     {L"\u2615 Bir kahve ısmarlayarak uygulamayı geliştirmeme destek olabilirsiniz \u2665", L"\u2615 Buy me a coffee to help keep this app growing \u2665", L"\u2615 ادعمنا بفنجان قهوة لمواصلة تطوير التطبيق \u2665", L"\u2615 Spendiere mir einen Kaffee für die Weiterentwicklung \u2665", L"\u2615 Offrez-moi un café pour faire évoluer l'app \u2665", L"\u2615 Traktir saya kopi agar aplikasi ini terus berkembang \u2665", L"\u2615 ایک کافی کے ساتھ ایپ کی ترقی میں میرا ساتھ دیں \u2665", L"\u2615 এক কাপ কফি দিয়ে অ্যাপটির উন্নয়নে সহায়তা করুন \u2665", L"\u2615 Belanja saya kopi untuk bantu kembangkan aplikasi ini \u2665", L"\u2615 با یک قهوه از توسعه این برنامه حمایت کنید \u2665", L"\u2615 Угостите кофе, чтобы помочь развитию приложения \u2665", L"\u2615 Invítame a un café para seguir mejorando la app \u2665"},
     // SidebarFeedback
-    {L"Sorun Bildir", L"Report Issue", L"إبلاغ عن مشكلة", L"Problem melden", L"Signaler", L"Laporkan", L"مسئلہ بتائیں", L"সমস্যা জানান", L"Lapor Isu", L"گزارش مشکل", L"Сообщить", L"Reportar"}
+    {L"Tavsiye & Sorun Bildir", L"Suggest & Report", L"اقتراح وإبلاغ", L"Vorschlag & Melden", L"Suggérer & Signaler", L"Saran & Laporkan", L"تجویز اور شکایت", L"পরামর্শ ও রিপোর্ট", L"Cadang & Lapor", L"پیشنهاد و گزارش", L"Идея и проблема", L"Sugerir y reportar"}
 };
 
 static_assert(sizeof(kUiStrings) / sizeof(kUiStrings[0]) == static_cast<size_t>(StrId::SidebarFeedback) + 1, "kUiStrings mismatch");

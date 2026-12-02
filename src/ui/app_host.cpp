@@ -130,7 +130,7 @@ int AppHost::Run() {
             }
         },
         [this]() {
-            scheduleService_.ForceRefreshMonth(ScheduleService::GetCurrentLocalDateTime().date, settings_);
+            TriggerBackgroundRefresh();
         },
         [this]() {
             settings_ = settingsStore_.Load();
@@ -268,6 +268,9 @@ int AppHost::Run() {
 
     MSG msg{};
     while (GetMessageW(&msg, nullptr, 0, 0) > 0) {
+        if (settingsWindow_ && settingsWindow_->IsOpen() && IsDialogMessageW(settingsWindow_->GetHwnd(), &msg)) {
+            continue;
+        }
         TranslateMessage(&msg);
         DispatchMessageW(&msg);
     }

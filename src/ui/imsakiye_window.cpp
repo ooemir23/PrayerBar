@@ -89,6 +89,7 @@ void ImsakiyeWindow::OpenOrFocus() {
     viewMonth_ = now.date.month;
     ramadanMode_ = false;
     daysMode_ = false;
+    syncBusy_ = false;
     statusText_.clear();
     scrollY_ = 0;
 
@@ -99,8 +100,7 @@ void ImsakiyeWindow::OpenOrFocus() {
     mi.cbSize = sizeof(mi);
     GetMonitorInfoW(mon, &mi);
 
-    HWND tb = FindWindowW(L"Shell_TrayWnd", nullptr);
-    UINT dpi = tb ? GetDpiForWindowCompat(tb) : 96;
+    UINT dpi = GetDpiForMonitorCompat(mon);
     scale_ = dpi >= 96 ? static_cast<double>(dpi) / 96.0 : 1.0;
 
     int winW = static_cast<int>(std::llround(kDipWidth * scale_));
@@ -511,17 +511,23 @@ void ImsakiyeWindow::PaintClient(HDC hdc, int width, int height) {
                     ramadanMode_ ? Tr(lang, StrId::BtnMonthly) : Tr(lang, StrId::BtnRamadan), ramadanMode_);
             drawBtn(tbRc_.daysRc, pad + 278.0f * s, 104.0f * s, BtnId::Days, Tr(lang, StrId::BtnReligiousDays), daysMode_);
 
-            float rightX = w - pad;
-            float htmlW = 96.0f * s;
-            float csvW = 82.0f * s;
-            float syncW = 78.0f * s;
-            rightX -= htmlW;
-            drawBtn(tbRc_.htmlRc, rightX, htmlW, BtnId::ExportHtml, Tr(lang, StrId::BtnExportHtml), true);
-            rightX -= (csvW + 6.0f * s);
-            drawBtn(tbRc_.csvRc, rightX, csvW, BtnId::ExportCsv, Tr(lang, StrId::BtnExportCsv));
-            rightX -= (syncW + 6.0f * s);
-            drawBtn(tbRc_.syncRc, rightX, syncW, BtnId::Sync,
-                    syncBusy_ ? L"…" : Tr(lang, StrId::BtnSync));
+            if (!daysMode_) {
+                float rightX = w - pad;
+                float htmlW = 96.0f * s;
+                float csvW = 82.0f * s;
+                float syncW = 78.0f * s;
+                rightX -= htmlW;
+                drawBtn(tbRc_.htmlRc, rightX, htmlW, BtnId::ExportHtml, Tr(lang, StrId::BtnExportHtml), true);
+                rightX -= (csvW + 6.0f * s);
+                drawBtn(tbRc_.csvRc, rightX, csvW, BtnId::ExportCsv, Tr(lang, StrId::BtnExportCsv));
+                rightX -= (syncW + 6.0f * s);
+                drawBtn(tbRc_.syncRc, rightX, syncW, BtnId::Sync,
+                        syncBusy_ ? L"…" : Tr(lang, StrId::BtnSync));
+            } else {
+                tbRc_.htmlRc = {};
+                tbRc_.csvRc = {};
+                tbRc_.syncRc = {};
+            }
 
             // Başlık + konum
             std::wstring periodTitle;
@@ -903,6 +909,7 @@ LRESULT ImsakiyeWindow::WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
 
         case WM_DESTROY:
             hwnd_ = nullptr;
+            syncBusy_ = false;
             return 0;
     }
 

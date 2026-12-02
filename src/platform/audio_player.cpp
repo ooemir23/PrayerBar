@@ -33,14 +33,14 @@ constexpr wchar_t kMciAlias[] = L"vakit_audio";
 std::mutex g_queueMutex;
 std::condition_variable g_queueCv;
 std::deque<std::function<void()>> g_tasks;
-bool g_threadStarted = false;
+std::atomic<bool> g_threadStarted{false};
 std::atomic<bool> g_mciOpen{false};
 std::vector<uint8_t> g_activeWavBuf;
 
 void EnsureAudioThread() {
     std::lock_guard<std::mutex> lk(g_queueMutex);
-    if (g_threadStarted) return;
-    g_threadStarted = true;
+    if (g_threadStarted.load()) return;
+    g_threadStarted.store(true);
     std::thread([]() {
         CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
         while (true) {
@@ -182,15 +182,16 @@ std::wstring AudioPlayer::ResolveBundledSoundPath(NotificationSoundKind kind) {
     else if (kind == NotificationSoundKind::AdhanMakkah) fileName = L"adhan_makkah.mp3";
     else return {};
 
+    std::error_code ec;
     std::wstring exeDir = GetExeDirectory();
     std::wstring p1 = exeDir + L"\\Assets\\Sounds\\" + fileName;
-    if (std::filesystem::exists(p1)) return p1;
+    if (std::filesystem::exists(p1, ec)) return p1;
 
     std::wstring p2 = exeDir + L"\\assets\\sounds\\" + fileName;
-    if (std::filesystem::exists(p2)) return p2;
+    if (std::filesystem::exists(p2, ec)) return p2;
 
     std::wstring p3 = exeDir + L"\\..\\assets\\sounds\\" + fileName;
-    if (std::filesystem::exists(p3)) return p3;
+    if (std::filesystem::exists(p3, ec)) return p3;
 
     return p1;
 }
@@ -284,7 +285,7 @@ void AudioPlayer::Play(NotificationSoundKind kind, const std::wstring& customFil
 
 void AudioPlayer::Stop() {
     PlaySoundW(nullptr, nullptr, 0);
-    if (g_threadStarted || g_mciOpen.load()) {
+    if (g_threadStarted.load() || g_mciOpen.load()) {
         EnqueueAudioTask([]() {
             PlaySoundW(nullptr, nullptr, 0);
             CloseMciCore();

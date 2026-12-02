@@ -60,15 +60,15 @@ void TrayIconHost::Update(const PrayerCountdownState& state, const AppSettings& 
     const bool kerahatActive = !state.isUrgent && settings.showKerahatIndicator && state.kerahatStatus != KerahatStatus::None;
 
     wchar_t sigBuf[320];
-    swprintf_s(sigBuf, L"%d|%d|%d|%d|%d|%d|%d|%ls|%ls|%d|%d|%d|%d|%d|%d|%ls",
-               shouldShow ? 1 : 0, iconSize, isLight ? 1 : 0,
-               settings.useSystemAccentColor ? 1 : 0,
-               static_cast<int>(settings.trayStyle),
-               settings.trayShowMinutesUpTo99 ? 1 : 0,
-               static_cast<int>(state.nextPrayer), top.c_str(), bottom.c_str(),
-               state.isUrgent ? 1 : 0, criticalUrgent ? 1 : 0,
-               kerahatActive ? 1 : 0, audioPlaying ? 1 : 0, isMuted ? 1 : 0,
-               progressBucket, tooltip.c_str());
+    _snwprintf_s(sigBuf, _countof(sigBuf), _TRUNCATE, L"%d|%d|%d|%d|%d|%d|%d|%ls|%ls|%d|%d|%d|%d|%d|%d|%ls",
+                 shouldShow ? 1 : 0, iconSize, isLight ? 1 : 0,
+                 settings.useSystemAccentColor ? 1 : 0,
+                 static_cast<int>(settings.trayStyle),
+                 settings.trayShowMinutesUpTo99 ? 1 : 0,
+                 static_cast<int>(state.nextPrayer), top.c_str(), bottom.c_str(),
+                 state.isUrgent ? 1 : 0, criticalUrgent ? 1 : 0,
+                 kerahatActive ? 1 : 0, audioPlaying ? 1 : 0, isMuted ? 1 : 0,
+                 progressBucket, tooltip.c_str());
     std::wstring sig(sigBuf);
 
     if (!force && isAdded_ && sig == lastSignature_) {

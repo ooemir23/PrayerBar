@@ -101,8 +101,7 @@ void ProWindow::OpenOrFocus(bool showLockedHint) {
     mi.cbSize = sizeof(mi);
     GetMonitorInfoW(mon, &mi);
 
-    HWND tb = FindWindowW(L"Shell_TrayWnd", nullptr);
-    UINT dpi = tb ? GetDpiForWindowCompat(tb) : 96;
+    UINT dpi = GetDpiForMonitorCompat(mon);
     scale_ = dpi >= 96 ? static_cast<double>(dpi) / 96.0 : 1.0;
 
     int winW = static_cast<int>(std::llround(kDipW * scale_));

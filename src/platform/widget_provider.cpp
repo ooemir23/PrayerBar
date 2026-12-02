@@ -292,6 +292,10 @@ void PushWidgetUpdate() {
 void UnregisterWidgetProvider() {
     if (g_cookie) CoRevokeClassObject(g_cookie);
     g_cookie = 0;
+    g_dataSource = nullptr;
+    g_onOpen = nullptr;
+    g_widgetIds.clear();
+    g_lastData.clear();
 }
 
 } // namespace vakit

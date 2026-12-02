@@ -43,6 +43,7 @@ public:
     ~SettingsWindow();
 
     bool IsOpen() const { return hwnd_ != nullptr && IsWindowVisible(hwnd_); }
+    HWND GetHwnd() const { return hwnd_; }
     void OpenOrFocus(int tab = -1);
     void OpenProTab(bool showLockedHint);
     void CloseNow();

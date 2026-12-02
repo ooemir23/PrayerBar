@@ -1225,6 +1225,15 @@ LRESULT FlyoutWindow::WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
             }
             return 0;
 
+        case WM_CAPTURECHANGED:
+            if (resizing_) {
+                resizing_ = false;
+                resizeEdge_ = ResizeEdge::None;
+                settingsStore_.Save(settings_);
+                if (onSettingsMutated_) onSettingsMutated_();
+            }
+            return 0;
+
         case WM_DESTROY:
             KillTimer(hWnd, kTimerCountdownId);
             hwnd_ = nullptr;

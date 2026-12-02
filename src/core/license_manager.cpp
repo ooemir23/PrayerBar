@@ -89,6 +89,10 @@ int64_t LicenseManager::SyncFirstLaunchEpochDays(int64_t candidateDay) const {
 }
 
 LicenseManager::StoredLicenseData LicenseManager::LoadData(DateYMD today) const {
+    if (cachedFirstLaunchDay_ > 0) {
+        return StoredLicenseData{cachedFirstLaunchDay_};
+    }
+
     StoredLicenseData d;
     bool needSave = false;
 
@@ -113,6 +117,7 @@ LicenseManager::StoredLicenseData LicenseManager::LoadData(DateYMD today) const 
     if (needSave) {
         SaveData(d);
     }
+    cachedFirstLaunchDay_ = d.firstLaunchEpochDays;
     return d;
 }
 
