@@ -55,10 +55,10 @@ Ready-to-paste ASO copy for **PrayerBar** in Microsoft Partner Center.
 ## 3. العربية (`ar-SA`)
 
 - **اسم التطبيق:** `PrayerBar - مواقيت الصلاة والأذان والقبلة`
-- **وصف قصير:** `مواقيت الصلاة والأذان مباشرة على شريط مهام ويندوز، مع تذكير قبل الصلاة وبوصلة القبلة وإمساكية رمضان — بدون إعلانات.`
+- **وصف قصير:** `برنامج مجاني وبدون إعلانات لمواقيت الصلاة والأذان على شريط مهام ويندوز، مع تذكير مسبق وبوصلة القبلة وإمساكية رمضان — ويعمل دون اتصال.`
 - **الكلمات المفتاحية:** `مواقيت الصلاة,أذان,صلاة,القبلة,رمضان,إمساكية,مسلم`
 - **الوصف:**
-  تابع مواقيت الصلاة والعد التنازلي للأذان القادم مباشرة على شريط مهام ويندوز 10 و 11. يعرض PrayerBar الأذان والتذكير المسبق لكل صلاة، مع دعم 23 طريقة حساب عالمية، وإمساكية شهرية وإمساكية رمضان للعد التنازلي للإفطار والسحور، وبوصلة القبلة المباشرة — ويعمل دون اتصال ودون إعلانات.
+  PrayerBar هو تطبيق مجاني وبدون إعلانات لمواقيت الصلاة والأذان على شريط مهام ويندوز 10 و 11. يعرض العد التنازلي للأذان القادم، والتذكير المسبق لكل صلاة، مع دعم 23 طريقة حساب عالمية، وإمساكية شهرية وإمساكية رمضان للعد التنازلي للإفطار والسحور، وبوصلة القبلة المباشرة — ويعمل دون اتصال ودون إعلانات.
   • خفيف على الجهاز والبطارية مع وضع كتم تلقائي أثناء الألعاب والعروض التقديمية.
   • النسخة الأساسية مجانية للأبد مع تجربة Pro مجانية لمدة 5 أيام.
 
@@ -67,10 +67,10 @@ Ready-to-paste ASO copy for **PrayerBar** in Microsoft Partner Center.
 ## 4. Deutsch (`de-DE`)
 
 - **App-Titel:** `PrayerBar - Gebetszeiten, Adhan & Qibla`
-- **Kurzbeschreibung:** `Gebetszeiten-Countdown direkt in der Windows-Taskleiste mit Adhan-Erinnerungen, Qibla-Kompass und Monats-/Ramadan-Kalender.`
+- **Kurzbeschreibung:** `Kostenloser, werbefreier Gebetszeiten-Countdown direkt in der Windows-Taskleiste mit Adhan-Erinnerungen, Qibla-Kompass, 23 Methoden und Offline-Modus.`
 - **Schlüsselwörter:** `gebetszeiten,adhan,namaz,islam,qibla,ramadan,diyanet`
 - **Beschreibung:**
-  Verfolgen Sie jede Gebetszeit direkt in Ihrer Windows 10- oder Windows 11-Taskleiste. PrayerBar zeigt den Live-Countdown bis zum nächsten Gebet neben Ihrer Systemuhr, erinnert rechtzeitig mit integriertem Adhan, berechnet die Qibla-Richtung und bietet einen vollständigen Monats- und Ramadan-Kalender — werbefrei und auch offline nutzbar.
+  PrayerBar ist eine kostenlose, werbefreie und offline nutzbare Gebetszeiten- und Adhan-App für die Windows 10- und Windows 11-Taskleiste. Die App zeigt den Live-Countdown bis zum nächsten Gebet neben Ihrer Systemuhr, erinnert rechtzeitig mit integriertem Adhan, berechnet die Qibla-Richtung und bietet einen vollständigen Monats- und Ramadan-Kalender — komplett werbefrei.
 
   Hauptfunktionen:
   • 4 Taskleisten-Positionen, 9 Anzeigestile & 4 Flyout-Designs mit Qibla-Kompass
@@ -87,10 +87,10 @@ Ready-to-paste ASO copy for **PrayerBar** in Microsoft Partner Center.
 ## 5. Français (`fr-FR`)
 
 - **Titre:** `PrayerBar - Horaires de Prière, Adhan & Qibla`
-- **Description courte:** `Horaires de prière dans la barre des tâches Windows avec Adhan, boussole Qibla, calendrier du Ramadan et 23 méthodes (UOIF, MWL…).`
+- **Description courte:** `Application gratuite, sans pub et hors ligne d'horaires de prière dans la barre des tâches Windows avec Adhan, boussole Qibla, Ramadan et 23 méthodes (UOIF, MWL…).`
 - **Mots-clés:** `horaires de prière,adhan,salat,prière,qibla,ramadan,uoif`
 - **Description:**
-  Suivez chaque prière directement depuis la barre des tâches Windows 10 ou Windows 11. PrayerBar affiche le compte à rebours jusqu'au prochain Adhan près de votre horloge, vous alerte avant l'heure, indique la direction de la Qibla et inclut le calendrier mensuel et du Ramadan — sans publicité et utilisable hors ligne.
+  PrayerBar est une application gratuite, sans publicité et utilisable hors ligne d'horaires de prière et d'Adhan pour la barre des tâches Windows 10 ou Windows 11. Elle affiche le compte à rebours jusqu'au prochain Adhan près de votre horloge, vous alerte avant l'heure, indique la direction de la Qibla et inclut le calendrier mensuel et du Ramadan — sans publicité ni suivi.
 
   Fonctionnalités clés :
   • 4 emplacements sur la barre des tâches, 9 styles & 4 panneaux avec boussole Qibla en direct
@@ -107,10 +107,10 @@ Ready-to-paste ASO copy for **PrayerBar** in Microsoft Partner Center.
 ## 6. Bahasa Indonesia (`id-ID`)
 
 - **Judul Aplikasi:** `PrayerBar - Jadwal Sholat, Adzan & Imsakiyah`
-- **Deskripsi Singkat:** `Hitung mundur waktu sholat di taskbar Windows 10 & 11 lengkap dengan pengingat Adzan, kompas Kiblat, dan Imsakiyah Ramadan.`
+- **Deskripsi Singkat:** `Aplikasi jadwal sholat dan Adzan gratis tanpa iklan di taskbar Windows 10 & 11 lengkap dengan kompas Kiblat, Imsakiyah Ramadan, dan 23 metode (KEMENAG).`
 - **Kata Kunci:** `jadwal sholat,adzan,waktu sholat,kiblat,imsakiyah,ramadan,kemenag`
 - **Deskripsi:**
-  Pantau waktu sholat langsung dari taskbar Windows 10 atau Windows 11 Anda. PrayerBar menampilkan hitung mundur menuju adzan berikutnya di samping jam sistem, pengingat sebelum waktu sholat, kompas Kiblat langsung, serta jadwal Imsakiyah bulanan dan Ramadan — bebas iklan dan tetap berjalan tanpa internet.
+  PrayerBar adalah aplikasi jadwal sholat dan pengingat Adzan gratis, bebas iklan, dan bisa berjalan offline langsung dari taskbar Windows 10 atau Windows 11 Anda. Menampilkan hitung mundur menuju adzan berikutnya di samping jam sistem, pengingat sebelum waktu sholat, kompas Kiblat langsung, serta jadwal Imsakiyah bulanan dan Ramadan — tanpa iklan sama sekali.
 
   Fitur Utama:
   • 4 posisi taskbar, 9 gaya tampilan & 4 desain Flyout dengan Kompas Kiblat real-time
@@ -127,10 +127,10 @@ Ready-to-paste ASO copy for **PrayerBar** in Microsoft Partner Center.
 ## 7. اردو (`ur-PK`)
 
 - **ایپ کا نام:** `PrayerBar - نماز کے اوقات، اذان اور قبلہ`
-- **مختصر تفصیل:** `ونڈوز ٹاسک بار پر نماز کی الٹی گنتی، اذان کی یاددہانی، قبلہ کمپاس اور رمضان امساکیہ — اشتہارات کے بغیر اور آف لائن بھی دستیاب۔`
+- **مختصر تفصیل:** `ونڈوز 10 و 11 ٹاسک بار پر مفت اور اشتہارات سے پاک نماز کی الٹی گنتی، اذان کی یاددہانی، قبلہ کمپاس اور رمضان امساکیہ — مکمل آف لائن۔`
 - **کلیدی الفاظ:** `نماز کے اوقات,اذان,نماز,قبلہ,رمضان,سحری افطار,namaz timings`
 - **تفصیل:**
-  ونڈوز 10 یا ونڈوز 11 ٹاسک بار پر براہِ راست نماز کے اوقات اور اگلی اذان کی الٹی گنتی دیکھیں۔ PrayerBar ہر نماز سے پہلے اور وقت پر یاددہانی، قبلہ کا رخ، اور ماہانہ و رمضان امساکیہ (سحری اور افطار کاؤنٹ ڈاؤن) فراہم کرتا ہے — اشتہارات کے بغیر اور مکمل آف لائن سپورٹ کے ساتھ۔
+  PrayerBar ونڈوز 10 اور ونڈوز 11 ٹاسک بار کے لیے ایک مفت، اشتہارات سے پاک اور مکمل آف لائن نماز و اذان ایپ ہے۔ یہ براہِ راست ٹاسک بار پر اگلی اذان کی الٹی گنتی، ہر نماز سے پہلے اور وقت پر یاددہانی، قبلہ کا رخ، اور ماہانہ و رمضان امساکیہ (سحری اور افطار کاؤنٹ ڈاؤن) فراہم کرتا ہے۔
 
   اہم خصوصیات:
   • ٹاسک بار میں 4 مقامات، 9 ڈسپلے اسٹائل اور لائیو قبلہ کمپاس
@@ -146,10 +146,10 @@ Ready-to-paste ASO copy for **PrayerBar** in Microsoft Partner Center.
 ## 8. বাংলা (`bn-BD`)
 
 - **অ্যাপের নাম:** `PrayerBar - নামাজের সময়সূচি, আজান ও কিবলা`
-- **সংক্ষিপ্ত বিবরণ:** `উইন্ডোজ টাস্কবারে নামাজের কাউন্টডাউন, আজানের রিমাইন্ডার, কিবলা কম্পাস ও রমজানের ইফতার-সাহরি সময়সূচি — বিজ্ঞাপনমুক্ত।`
+- **সংক্ষিপ্ত বিবরণ:** `উইন্ডোজ ১০ ও ১১ টাস্কবারে ফ্রি ও বিজ্ঞাপনমুক্ত নামাজের কাউন্টডাউন, আজানের রিমাইন্ডার, কিবলা কম্পাস ও রমজানের সময়সূচি — অফলাইনেও চলে।`
 - **কীওয়ার্ড:** `নামাজের সময়,আজান,নামাজ,কিবলা,রমজান,সাহরি ইফতার,prayer time bangladesh`
 - **বর্ণনা:**
-  সরাসরি উইন্ডোজ ১০ বা ১১ টাস্কবার থেকেই প্রতিটি নামাজের সময় এবং পরবর্তী আজানের কাউন্টডাউন অনুসরণ করুন। PrayerBar-এ রয়েছে আজান ও আগাম রিমাইন্ডার, লাইভ কিবলা কম্পাস এবং মাসিক ও ৩০ দিনের রমজান সময়সূচি — সম্পূর্ণ বিজ্ঞাপনমুক্ত এবং অফলাইনেও কার্যকর।
+  PrayerBar হলো উইন্ডোজ ১০ বা ১১ টাস্কবারের জন্য একটি ফ্রি, সম্পূর্ণ বিজ্ঞাপনমুক্ত এবং অফলাইনে কার্যকর নামাজ ও আজানের সময়সূচি অ্যাপ। এতে রয়েছে পরবর্তী আজানের লাইভ কাউন্টডাউন, আজান ও আগাম রিমাইন্ডার, লাইভ কিবলা কম্পাস এবং মাসিক ও ৩০ দিনের রমজান সময়সূচি।
 
   মূল বৈশিষ্ট্যসমূহ:
   • টাস্কবারে ৪টি অবস্থান, ৯টি স্টাইল এবং লাইভ কিবলা কম্পাস
@@ -165,10 +165,10 @@ Ready-to-paste ASO copy for **PrayerBar** in Microsoft Partner Center.
 ## 9. Bahasa Melayu (`ms-MY`)
 
 - **Nama Aplikasi:** `PrayerBar - Waktu Solat, Azan & Kiblat`
-- **Penerangan Ringkas:** `Kiraan detik waktu solat pada bar tugas Windows dengan peringatan Azan, kompas Kiblat dan jadual Imsakiah Ramadan — tanpa iklan.`
+- **Penerangan Ringkas:** `Aplikasi waktu solat dan Azan percuma tanpa iklan di bar tugas Windows 10 & 11 dengan kompas Kiblat, jadual Imsakiah Ramadan dan 23 kaedah (JAKIM).`
 - **Kata Kunci:** `waktu solat,azan,jakim,kiblat,ramadan,imsak,solat`
 - **Penerangan:**
-  Ikuti waktu solat dan kiraan detik azan seterusnya terus dari bar tugas Windows 10 atau Windows 11 anda. PrayerBar menyediakan peringatan sebelum dan semasa masuk waktu, arah Kiblat langsung, serta jadual bulanan dan Ramadan Imsakiah — bebas iklan dan berfungsi secara luar talian.
+  PrayerBar ialah aplikasi waktu solat dan Azan percuma, bebas iklan dan berfungsi secara luar talian terus dari bar tugas Windows 10 atau Windows 11 anda. Menyediakan kiraan detik azan seterusnya, peringatan sebelum dan semasa masuk waktu, arah Kiblat langsung, serta jadual bulanan dan Ramadan Imsakiah tanpa sebarang iklan.
 
   Ciri Utama:
   • 4 kedudukan bar tugas, 9 gaya paparan & Kompas Kiblat langsung
@@ -184,10 +184,10 @@ Ready-to-paste ASO copy for **PrayerBar** in Microsoft Partner Center.
 ## 10. فارسی (`fa-IR`)
 
 - **نام برنامه:** `PrayerBar - اوقات شرعی، اذان و قبله‌نما`
-- **توضیح کوتاه:** `شمارش معکوس اوقات نماز در نوار وظیفه ویندوز همراه با پخش اذان، قبله‌نما و جدول ماهانه و رمضان — بدون تبلیغات.`
+- **توضیح کوتاه:** `برنامه رایگان و بدون تبلیغات شمارش معکوس اوقات نماز و اذان در نوار وظیفه ویندوز ۱۰ و ۱۱ با قبله‌نما، جدول رمضان و کارکرد آفلاین.`
 - **کلمات کلیدی:** `اوقات شرعی,اذان,نماز,قبله,رمضان,امساکیه,azan`
 - **توضیحات:**
-  اوقات شرعی و زمان باقی‌مانده تا اذان بعدی را مستقیماً در نوار وظیفه ویندوز ۱۰ یا ۱۱ دنبال کنید. PrayerBar یادآور پیش از وقت و هنگام اذان، قبله‌نمای زنده، و جدول ماهانه و ۳۰ روزه رمضان (شمارش معکوس افطار و سحر) را بدون تبلیغات و حتی بدون نیاز به اینترنت در اختیار شما می‌گذارد.
+  PrayerBar یک برنامه رایگان، بدون تبلیغات و آفلاین برای نمایش اوقات شرعی و اذان در نوار وظیفه ویندوز ۱۰ یا ۱۱ است. این نرم‌افزار یادآور پیش از وقت و هنگام اذان، قبله‌نمای زنده، و جدول ماهانه و ۳۰ روزه رمضان (شمارش معکوس افطار و سحر) را بدون تبلیغات در اختیار شما می‌گذارد.
 
   ویژگی‌های کلیدی:
   • ۴ جایگاه در نوار وظیفه، ۹ سبک نمایش و قبله‌نمای زنده
@@ -203,10 +203,10 @@ Ready-to-paste ASO copy for **PrayerBar** in Microsoft Partner Center.
 ## 11. Русский (`ru-RU`)
 
 - **Название:** `PrayerBar - Время намаза, Азан и Кибла`
-- **Краткое описание:** `Обратный отсчёт до намаза на панели задач Windows, уведомления об азане, компас Киблы и расписание Рамадана — без рекламы.`
+- **Краткое описание:** `Бесплатная программа времени намаза и азана без рекламы для панели задач Windows 10 и 11 с компасом Киблы, расписанием Рамадана и работой офлайн.`
 - **Ключевые слова:** `время намаза,азан,намаз,кибла,рамадан,ураза,мусульманин`
 - **Описание:**
-  Следите за временем каждого намаза прямо на панели задач Windows 10 или Windows 11. PrayerBar показывает обратный отсчёт до следующего азана рядом с часами, напоминает о времени намаза заранее, включает живой компас Киблы и календарь на месяц и Рамадан (ифтар/сухур) — полностью без рекламы и работает без интернета.
+  PrayerBar — это бесплатная программа времени намаза и азана без рекламы для панели задач Windows 10 и Windows 11, работающая даже без интернета. Показывает обратный отсчёт до следующего азана рядом с часами, напоминает о времени намаза заранее, включает живой компас Киблы и календарь на месяц и Рамадан (ифтар/сухур).
 
   Основные возможности:
   • 4 позиции на панели задач, 9 стилей отображения и встроенный компас Киблы
@@ -222,10 +222,10 @@ Ready-to-paste ASO copy for **PrayerBar** in Microsoft Partner Center.
 ## 12. Español (`es-ES`)
 
 - **Título:** `PrayerBar - Horarios de Oración, Adhan y Qibla`
-- **Descripción breve:** `Horarios de oración en la barra de tareas de Windows con alertas de Adhan, brújula Qibla y calendario mensual y de Ramadán — sin anuncios.`
+- **Descripción breve:** `App gratuita, sin anuncios y sin conexión de horarios de oración en la barra de tareas de Windows 10 y 11 con Adhan, brújula Qibla y calendario de Ramadán.`
 - **Palabras clave:** `horarios de oración,adhan,salat,qibla,ramadán,musulmán,azan`
 - **Descripción:**
-  Consulta la próxima oración directamente desde la barra de tareas de Windows 10 o Windows 11. PrayerBar muestra la cuenta atrás en vivo hasta el próximo Adhan junto al reloj, ofrece avisos previos personalizables, brújula Qibla y horario mensual y de Ramadán — sin anuncios y funciona incluso sin conexión a internet.
+  PrayerBar es una aplicación gratuita, sin anuncios y sin conexión de horarios de oración y Adhan para la barra de tareas de Windows 10 o Windows 11. Muestra la cuenta atrás en vivo hasta el próximo Adhan junto al reloj, ofrece avisos previos personalizables, brújula Qibla y horario mensual y de Ramadán.
 
   Características principales:
   • 4 ubicaciones en la barra de tareas, 9 estilos visuales y brújula Qibla en tiempo real
