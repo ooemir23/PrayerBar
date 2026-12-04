@@ -572,6 +572,10 @@
       const hiddenSys = document.getElementById("hidden-sys");
       const hiddenSubject = document.getElementById("hidden-subject");
       const langSelect = document.getElementById("lang-select");
+      const form = document.getElementById("feedback-form");
+      const btn = document.getElementById("submit-btn");
+      const statusBox = document.getElementById("status-box");
+      const messageEl = document.getElementById("message");
       hiddenVersion.value = version;
       hiddenSys.value = navigator.userAgent;
 
@@ -607,11 +611,6 @@
       langSelect.addEventListener("change", function () { applyLang(langSelect.value); });
       applyLang(currentLang);
 
-      const form = document.getElementById("feedback-form");
-      const btn = document.getElementById("submit-btn");
-      const statusBox = document.getElementById("status-box");
-      const messageEl = document.getElementById("message");
-
       form.addEventListener("submit", async function (e) {
         e.preventDefault();
         const c = copy[currentLang];
@@ -627,11 +626,14 @@
         statusBox.textContent = "";
 
         try {
-          const data = new FormData(form);
+          const payload = Object.fromEntries(new FormData(form));
           const resp = await fetch("https://formsubmit.co/ajax/ooemir23@gmail.com", {
             method: "POST",
-            headers: { "Accept": "application/json" },
-            body: data
+            headers: {
+              "Content-Type": "application/json",
+              "Accept": "application/json"
+            },
+            body: JSON.stringify(payload)
           });
           const json = await resp.json().catch(function () { return {}; });
           if (resp.ok && (json.success === "true" || json.success === true)) {
