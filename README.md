@@ -9,7 +9,7 @@
 <p>Ad-free · Works offline · 12 languages · Lightweight &amp; gentle on your PC</p>
 
 <p>
-  <a href="https://apps.microsoft.com/detail/9MSQBZTPGWX6">
+  <a href="https://apps.microsoft.com/detail/9MSQBZTPGWX6?cid=github">
     <img src="https://img.shields.io/badge/Get_it_from-Microsoft_Store-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Get it from Microsoft Store" />
   </a>
   <a href="https://prayerbar.ooemir.com">
@@ -156,7 +156,7 @@ Windows 10/11 görev çubuğunda her an görebileceğiniz modern namaz vakitleri
   </tr>
 </table>
 
-> **Ücretsiz & Etik Pro:** Reklam ve takip içermez. Temel namaz vakitleri, günlük ezan bildirimleri, dahili ezan sesleri, Kıble pusulası ve Aylık İmsakiye **daima ücretsizdir**. **Pro** (`₺100/yıl` veya `₺250 ömür boyu` · global `$4.99/yr` veya `$9.99`) **5 gün ücretsiz deneme** ile ekstra görev çubuğu stilleri, açılır pencere temaları, özel ses dosyaları ve ayar yedekleme/geri yükleme özelliklerini açar — <a href="https://apps.microsoft.com/detail/9MSQBZTPGWX6">Microsoft Store'dan İndir</a>.
+> **Ücretsiz & Etik Pro:** Reklam ve takip içermez. Temel namaz vakitleri, günlük ezan bildirimleri, dahili ezan sesleri, Kıble pusulası ve Aylık İmsakiye **daima ücretsizdir**. **Pro** (`₺100/yıl` veya `₺250 ömür boyu` · global `$4.99/yr` veya `$9.99`) **5 gün ücretsiz deneme** ile ekstra görev çubuğu stilleri, açılır pencere temaları, özel ses dosyaları ve ayar yedekleme/geri yükleme özelliklerini açar — <a href="https://apps.microsoft.com/detail/9MSQBZTPGWX6?cid=github">Microsoft Store'dan İndir</a>.
 
 ---
 
@@ -217,7 +217,7 @@ powershell -ExecutionPolicy Bypass -File scripts\build-release.ps1
 ---
 
 <div align="center">
-  <a href="https://apps.microsoft.com/detail/9MSQBZTPGWX6">Microsoft Store</a> ·
+  <a href="https://apps.microsoft.com/detail/9MSQBZTPGWX6?cid=github">Microsoft Store</a> ·
   <a href="https://prayerbar.ooemir.com">Website</a> ·
   <a href="https://prayerbar.ooemir.com/windows-prayer-times-app">Windows App (EN)</a> ·
   <a href="https://prayerbar.ooemir.com/ezan-vakti-programi">Ezan Programı (TR)</a> ·

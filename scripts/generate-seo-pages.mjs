@@ -16,6 +16,7 @@ const ENGINE = require(path.join(WEBSITE_DIR, "js", "prayer-engine.js"));
 const APP_VERSION = JSON.parse(fs.readFileSync(STORE_CONFIG_PATH, "utf8")).Version || "2.4.6.0";
 const BASE_URL = "https://prayerbar.ooemir.com";
 const STORE_URL = "https://apps.microsoft.com/detail/9MSQBZTPGWX6";
+const STORE_URL_WEB = "https://apps.microsoft.com/detail/9MSQBZTPGWX6?cid=website";
 const GITHUB_URL = "https://github.com/ooemir23/PrayerBar";
 const SHARED_CITY_IDS = new Set(["istanbul", "ankara", "izmir"]);
 const PILLAR_HREFLANGS = [
@@ -217,7 +218,7 @@ function renderTopbar(lang, activeNav, customNav = null) {
       </a>
       <nav class="nav-links" aria-label="Main">${linksHtml}</nav>
       <div class="nav-actions">
-        <a href="${STORE_URL}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">${escapeHtml(storeLabel)}</a>
+        <a href="${STORE_URL_WEB}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">${escapeHtml(storeLabel)}</a>
       </div>
     </div>
   </header>`;
@@ -234,7 +235,7 @@ function renderFooter(lang) {
        <a href="/privacy">Gizlilik Politikası</a>
        <a href="/terms">Kullanım Koşulları</a>
        <a href="${GITHUB_URL}" target="_blank" rel="noopener">GitHub</a>
-       <a href="${STORE_URL}" target="_blank" rel="noopener">Microsoft Store</a>`
+       <a href="${STORE_URL_WEB}" target="_blank" rel="noopener">Microsoft Store</a>`
     : `<a href="/">Home</a>
        <a href="/windows-prayer-times-app">Windows App</a>
        <a href="/prayer-times">Prayer Times</a>
@@ -244,7 +245,7 @@ function renderFooter(lang) {
        <a href="/privacy">Privacy Policy</a>
        <a href="/terms">Terms</a>
        <a href="${GITHUB_URL}" target="_blank" rel="noopener">GitHub</a>
-       <a href="${STORE_URL}" target="_blank" rel="noopener">Microsoft Store</a>`;
+       <a href="${STORE_URL_WEB}" target="_blank" rel="noopener">Microsoft Store</a>`;
 
   return `<footer>
     <span>© 2026 PrayerBar · OOE CO</span>
@@ -263,7 +264,7 @@ function renderDownloadBanner(lang, cityLabel) {
         </div>
       </div>
       <div class="app-banner-actions">
-        <a href="${STORE_URL}" target="_blank" rel="noopener" class="btn btn-primary">Microsoft Store'dan İndir</a>
+        <a href="${STORE_URL_WEB}" target="_blank" rel="noopener" class="btn btn-primary">Microsoft Store'dan İndir</a>
         <a href="/ezan-vakti-programi" class="btn btn-secondary">Programı İncele</a>
       </div>
     </section>`;
@@ -278,7 +279,7 @@ function renderDownloadBanner(lang, cityLabel) {
       </div>
     </div>
     <div class="app-banner-actions">
-      <a href="${STORE_URL}" target="_blank" rel="noopener" class="btn btn-primary">Get on Microsoft Store</a>
+      <a href="${STORE_URL_WEB}" target="_blank" rel="noopener" class="btn btn-primary">Get on Microsoft Store</a>
       <a href="/windows-prayer-times-app" class="btn btn-secondary">Explore Windows App</a>
     </div>
   </section>`;
@@ -351,6 +352,7 @@ function renderHtmlShell({ lang, dir = "ltr", ogLocale = "", ogImageAlt = "", ti
     ${renderFooter(lang === "tr" ? "tr" : "en")}
   </main>
   ${extraScripts}
+  <script defer src="https://www.ooemir.com/t.js" data-app="prayerbar"></script>
 </body>
 </html>
 `;
@@ -1291,7 +1293,7 @@ function generateTrLandingPage(version = APP_VERSION) {
         <h1>Windows İçin Ücretsiz ve Reklamsız Ezan Vakti ve Namaz Vakitleri Programı</h1>
         <p class="page-lead">Windows 10 ve Windows 11 görev çubuğunda bir sonraki ezana kalan süreyi her an görün. Diyanet uyumlu, reklamsız, açık kaynaklı ve internetsiz de çalışır.</p>
         <div class="page-meta-row" style="margin-top:14px">
-          <a href="${STORE_URL}" target="_blank" rel="noopener" class="btn btn-primary">Microsoft Store'dan Ücretsiz İndir</a>
+          <a href="${STORE_URL_WEB}" target="_blank" rel="noopener" class="btn btn-primary">Microsoft Store'dan Ücretsiz İndir</a>
           <a href="/#playground" class="btn btn-secondary">Canlı Önizlemeyi Dene</a>
           <a href="${GITHUB_URL}" target="_blank" rel="noopener" class="btn btn-secondary">GitHub Kaynak Kodu</a>
         </div>
@@ -1355,7 +1357,7 @@ function generateTrLandingPage(version = APP_VERSION) {
             <tr><th>Reklam &amp; Telemetri</th><td>Yok (0 reklam, 0 izleme, hesap zorunluluğu yok)</td></tr>
             <tr><th>İnternetsiz Çalışma</th><td>Evet — yerel astronomik hesaplama motoru ve yerleşik şehir kataloğu tamamen çevrimdışı çalışır</td></tr>
             <tr><th>Hesaplama Metotları &amp; Diller</th><td>23 hesaplama metodu (Diyanet, MWL, ISNA, Ümmü'l-Kura, Mısır, Karaçi, UOIF, JAKIM, KEMENAG vd.) · 12 dil (Türkçe dahil, tam RTL desteği)</td></tr>
-            <tr><th>Dağıtım &amp; Doğrulama</th><td><a href="${STORE_URL}" target="_blank" rel="noopener">Microsoft Store (9MSQBZTPGWX6)</a> · <a href="${GITHUB_URL}" target="_blank" rel="noopener">Açık Kaynak GitHub</a></td></tr>
+            <tr><th>Dağıtım &amp; Doğrulama</th><td><a href="${STORE_URL_WEB}" target="_blank" rel="noopener">Microsoft Store (9MSQBZTPGWX6)</a> · <a href="${GITHUB_URL}" target="_blank" rel="noopener">Açık Kaynak GitHub</a></td></tr>
           </tbody>
         </table>
       </div>
@@ -1528,7 +1530,7 @@ function generateEnLandingPage(version = APP_VERSION) {
         <h1>Free, Ad-Free Prayer Times &amp; Adhan App for Windows 10 &amp; 11</h1>
         <p class="page-lead">See a live countdown to the next prayer right on your Windows taskbar. Lightweight native C++20 app with Adhan alerts, 23 calculation methods, Qibla compass, and offline support.</p>
         <div class="page-meta-row" style="margin-top:14px">
-          <a href="${STORE_URL}" target="_blank" rel="noopener" class="btn btn-primary">Get Free on Microsoft Store</a>
+          <a href="${STORE_URL_WEB}" target="_blank" rel="noopener" class="btn btn-primary">Get Free on Microsoft Store</a>
           <a href="/#playground" class="btn btn-secondary">Try Live Preview</a>
           <a href="${GITHUB_URL}" target="_blank" rel="noopener" class="btn btn-secondary">GitHub Source</a>
         </div>
@@ -1592,7 +1594,7 @@ function generateEnLandingPage(version = APP_VERSION) {
             <tr><th>Ads &amp; Tracking</th><td>None (zero ads, zero telemetry, no sign-up)</td></tr>
             <tr><th>Offline Support</th><td>Yes — local astronomical engine and built-in city catalog work without internet</td></tr>
             <tr><th>Methods &amp; Languages</th><td>23 calculation methods (ISNA, MWL, Umm al-Qura, Diyanet, Egyptian, Karachi, UOIF, JAKIM, KEMENAG, etc.) · 12 languages with full RTL</td></tr>
-            <tr><th>Official Distribution</th><td><a href="${STORE_URL}" target="_blank" rel="noopener">Microsoft Store (9MSQBZTPGWX6)</a> · <a href="${GITHUB_URL}" target="_blank" rel="noopener">Open-Source GitHub</a></td></tr>
+            <tr><th>Official Distribution</th><td><a href="${STORE_URL_WEB}" target="_blank" rel="noopener">Microsoft Store (9MSQBZTPGWX6)</a> · <a href="${GITHUB_URL}" target="_blank" rel="noopener">Open-Source GitHub</a></td></tr>
           </tbody>
         </table>
       </div>
@@ -1711,7 +1713,7 @@ function generateLocalizedLandingPage(cfg, version = APP_VERSION) {
   const specsRowsHtml = cfg.specsRows.map(([k, v], idx) => {
     const valText = replaceVer(v);
     if (idx === cfg.specsRows.length - 1) {
-      return `<tr><th>${escapeHtml(k)}</th><td><a href="${STORE_URL}" target="_blank" rel="noopener">Microsoft Store (9MSQBZTPGWX6)</a> · <a href="${GITHUB_URL}" target="_blank" rel="noopener">GitHub</a></td></tr>`;
+      return `<tr><th>${escapeHtml(k)}</th><td><a href="${STORE_URL_WEB}" target="_blank" rel="noopener">Microsoft Store (9MSQBZTPGWX6)</a> · <a href="${GITHUB_URL}" target="_blank" rel="noopener">GitHub</a></td></tr>`;
     }
     return `<tr><th>${escapeHtml(k)}</th><td>${idx === 0 ? `<strong>PrayerBar</strong> · OOE CO` : escapeHtml(valText)}</td></tr>`;
   }).join("");
@@ -1737,7 +1739,7 @@ function generateLocalizedLandingPage(cfg, version = APP_VERSION) {
         <h1>${escapeHtml(cfg.h1)}</h1>
         <p class="page-lead">${escapeHtml(cfg.lead)}</p>
         <div class="page-meta-row" style="margin-top:14px">
-          <a href="${STORE_URL}" target="_blank" rel="noopener" class="btn btn-primary">${escapeHtml(cfg.storeCta)}</a>
+          <a href="${STORE_URL_WEB}" target="_blank" rel="noopener" class="btn btn-primary">${escapeHtml(cfg.storeCta)}</a>
           <a href="/#playground" class="btn btn-secondary">${escapeHtml(cfg.previewCta)}</a>
           <a href="${GITHUB_URL}" target="_blank" rel="noopener" class="btn btn-secondary">${escapeHtml(cfg.githubCta)}</a>
         </div>
