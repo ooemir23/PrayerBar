@@ -64,7 +64,7 @@
           EntryPoint="Windows.FullTrustApplication">
           <desktop:StartupTask
             TaskId="PrayerBarStartup"
-            Enabled="false"
+            Enabled="true"
             DisplayName="PrayerBar" />
         </desktop:Extension>
         <!-- Widgets board (Win+W). ClassId must match CLSID_PrayerBarWidgetProvider in src/platform/widget_provider.cpp. -->

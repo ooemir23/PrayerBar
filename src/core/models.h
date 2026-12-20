@@ -319,7 +319,7 @@ struct AppSettings {
     bool notifyOnPrayerTime = true;
     int preNotifyMinutes = 15;
     bool playNotificationSound = false;
-    bool startWithWindows = false;
+    bool startWithWindows = true;
     bool autoOptimizeMemory = true;
     bool quietDuringFullscreen = true;
     bool showKerahatIndicator = true;

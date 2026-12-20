@@ -157,6 +157,8 @@ MethodParams GetMethodParams(CalculationMethod method) {
     return {18.0, 17.0, -1, 0.833, true};
 }
 
+// macOS supplies GetTimeZoneOffsetHours in macos/Sources/Bridge.mm.
+#ifdef _WIN32
 bool FindDynamicTimeZone(std::wstring_view tzName, DYNAMIC_TIME_ZONE_INFORMATION& outDtzi) {
     if (tzName.empty()) return false;
     using EnumDynTzFn = DWORD(WINAPI*)(DWORD, PDYNAMIC_TIME_ZONE_INFORMATION);
@@ -191,8 +193,11 @@ bool FindDynamicTimeZone(std::wstring_view tzName, DYNAMIC_TIME_ZONE_INFORMATION
     return false;
 }
 
+#endif
+
 } // namespace
 
+#ifdef _WIN32
 double GetTimeZoneOffsetHours(DateYMD date, std::wstring_view timeZoneId) {
     SYSTEMTIME localNoon{};
     localNoon.wYear = static_cast<WORD>(date.year);
@@ -231,6 +236,7 @@ double GetTimeZoneOffsetHours(DateYMD date, std::wstring_view timeZoneId) {
     if (timeZoneId == L"Turkey Standard Time") return 3.0;
     return 0.0;
 }
+#endif
 
 const wchar_t* GetMethodFriendlyName(CalculationMethod method) {
     switch (method) {

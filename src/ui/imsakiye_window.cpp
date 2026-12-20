@@ -21,11 +21,9 @@ namespace vakit {
 namespace {
 
 constexpr wchar_t kImsakiyeClassName[] = L"PrayerBarImsakiyeWindow";
-constexpr int kDipWidth = 740;
-constexpr int kDipHeight = 560;
-constexpr int kHeaderDipY = 86;
-constexpr int kFooterDipH = 36;
-constexpr int kRowDipH = 27;
+constexpr int kDipWidth = 780;
+constexpr int kDipHeight = 600;
+constexpr int kFooterDipH = 28;
 
 std::wstring HtmlEscape(std::wstring_view s) {
     std::wstring out;
@@ -40,6 +38,15 @@ std::wstring HtmlEscape(std::wstring_view s) {
         }
     }
     return out;
+}
+
+// This year, or the next one once every holy day of this year has passed.
+int CurrentHolyDaysYear() {
+    DateYMD today = ScheduleService::GetCurrentLocalDateTime().date;
+    for (const auto& r : ListReligiousDays(today.year)) {
+        if (r.date.ToEpochDays() + std::max(1, static_cast<int>(r.span)) > today.ToEpochDays()) return today.year;
+    }
+    return today.year + 1;
 }
 
 } // namespace
@@ -119,9 +126,7 @@ void ImsakiyeWindow::OpenOrFocus() {
     ApplyWindowDwmStyle(hwnd_, !isLight, 2 /*DWMWCP_ROUND*/, 2 /*DWMSBT_MAINWINDOW*/);
 
     LoadRows();
-    RECT rc{};
-    GetClientRect(hwnd_, &rc);
-    UpdateScrollBar(rc.right - rc.left, rc.bottom - rc.top);
+    ScrollToToday();
 
     SetTimer(hwnd_, 1, 1000, nullptr);  // live countdown in the footer
     ShowWindow(hwnd_, SW_SHOW);
@@ -153,6 +158,15 @@ void ImsakiyeWindow::RefreshIfOpen() {
     InvalidateRect(hwnd_, nullptr, FALSE);
 }
 
+// Keeps two earlier days visible above today in the monthly table.
+void ImsakiyeWindow::ScrollToToday() {
+    int day = ScheduleService::GetCurrentLocalDateTime().date.day;
+    scrollY_ = std::max(0, day - 3) * static_cast<int>(std::llround(RowDipH() * scale_));
+    RECT rc{};
+    GetClientRect(hwnd_, &rc);
+    UpdateScrollBar(rc.right - rc.left, rc.bottom - rc.top);
+}
+
 void ImsakiyeWindow::LoadRows() {
     rows_.clear();
     days_.clear();
@@ -163,7 +177,7 @@ void ImsakiyeWindow::LoadRows() {
         if (scrollY_ == 0 && viewYear_ == today.year) {
             for (size_t i = 0; i < days_.size(); ++i) {
                 if (days_[i].date.ToEpochDays() >= today.ToEpochDays()) {
-                    scrollY_ = static_cast<int>(i > 0 ? i - 1 : 0) * static_cast<int>(std::llround(kRowDipH * scale_));
+                    scrollY_ = static_cast<int>(i > 0 ? i - 1 : 0) * static_cast<int>(std::llround(RowDipH() * scale_));
                     break;
                 }
             }
@@ -345,10 +359,10 @@ void ImsakiyeWindow::ExportHtml() {
 }
 
 void ImsakiyeWindow::ClampScroll(int clientH) {
-    int listTop = static_cast<int>(std::llround(kHeaderDipY * scale_));
+    int listTop = static_cast<int>(std::llround(ListDipTop() * scale_));
     int footerH = static_cast<int>(std::llround(kFooterDipH * scale_));
     int viewH = std::max(40, clientH - listTop - footerH);
-    int totalH = static_cast<int>(RowCount()) * static_cast<int>(std::llround(kRowDipH * scale_));
+    int totalH = static_cast<int>(RowCount()) * static_cast<int>(std::llround(RowDipH() * scale_));
     int maxScroll = std::max(0, totalH - viewH);
     scrollY_ = std::clamp(scrollY_, 0, maxScroll);
 }
@@ -357,10 +371,10 @@ void ImsakiyeWindow::UpdateScrollBar(int, int clientH) {
     if (!hwnd_) return;
     ClampScroll(clientH);
 
-    int listTop = static_cast<int>(std::llround(kHeaderDipY * scale_));
+    int listTop = static_cast<int>(std::llround(ListDipTop() * scale_));
     int footerH = static_cast<int>(std::llround(kFooterDipH * scale_));
     int viewH = std::max(40, clientH - listTop - footerH);
-    int totalH = static_cast<int>(RowCount()) * static_cast<int>(std::llround(kRowDipH * scale_));
+    int totalH = static_cast<int>(RowCount()) * static_cast<int>(std::llround(RowDipH() * scale_));
 
     SCROLLINFO si{};
     si.cbSize = sizeof(si);
@@ -377,6 +391,7 @@ ImsakiyeWindow::BtnId ImsakiyeWindow::HitTestToolbar(int x, int y) const {
     if (PtInRect(&tbRc_.prevRc, pt)) return BtnId::PrevMonth;
     if (PtInRect(&tbRc_.nextRc, pt)) return BtnId::NextMonth;
     if (PtInRect(&tbRc_.todayRc, pt)) return BtnId::Today;
+    if (PtInRect(&tbRc_.monthlyRc, pt)) return BtnId::Monthly;
     if (PtInRect(&tbRc_.ramadanRc, pt)) return BtnId::Ramadan;
     if (PtInRect(&tbRc_.daysRc, pt)) return BtnId::Days;
     if (PtInRect(&tbRc_.syncRc, pt)) return BtnId::Sync;
@@ -404,13 +419,20 @@ std::wstring ImsakiyeWindow::BuildCountdownText() const {
                 int64_t target = LocalDateTime::FromDateTime(r.date, start).ToEpochSeconds();
                 if (target <= nowSec) continue;
                 std::wstring name = Tr(lang, r.isArife ? StrId::HolEidFitrEve : kHolNames[static_cast<int>(r.id)]);
-                return name + L" · " + FormatRemainingLong(target - nowSec, true, lang);
+                // Whole days read better than hundreds of hours.
+                int left = static_cast<int>(r.date.ToEpochDays() - now.date.ToEpochDays());
+                wchar_t lBuf[48] = L"";
+                if (left <= 0) wcscpy_s(lBuf, Tr(lang, StrId::DaysLeftToday));
+                else if (left == 1) wcscpy_s(lBuf, Tr(lang, StrId::DaysLeftTomorrow));
+                else swprintf_s(lBuf, Tr(lang, StrId::DaysLeftFmt), left);
+                return name + L" · " + lBuf;
             }
         }
         return L"";
     }
 
-    if (ramadanMode_) {
+    // Iftar and suhoor only during Ramadan itself; the rest of the year shows the next prayer.
+    if (ramadanMode_ && GregorianToHijri(now.date).month == 9) {
         int64_t imsakToday = LocalDateTime::FromDateTime(now.date, st.today.imsak).ToEpochSeconds();
         int64_t iftar = LocalDateTime::FromDateTime(now.date, st.today.aksam).ToEpochSeconds();
         if (nowSec < imsakToday) {
@@ -462,17 +484,14 @@ void ImsakiyeWindow::PaintClient(HDC hdc, int width, int height) {
 
             uint32_t bgSurf = pal.bgWindow;
             uint32_t cardBg = pal.bgCard;
-            uint32_t altRowBg = pal.bgCardAlt;
             uint32_t borderCol = pal.border;
             uint32_t rowBorder = pal.borderSubtle;
             uint32_t textPrimary = pal.textPrimary;
             uint32_t textSecondary = pal.textSecondary;
             uint32_t btnBg = pal.bgBtn;
             uint32_t btnHover = pal.bgBtnHover;
-            uint32_t todayBg = pal.bgHighlight;
             uint32_t gold = pal.gold;
             uint32_t fridayBg = pal.goldSoftBg;
-            uint32_t hdrBg = isLight ? pal.bgHighlight : 0xFF22303Eu;
 
             gdip::GdipGraphicsClear(g, bgSurf);
 
@@ -485,102 +504,30 @@ void ImsakiyeWindow::PaintClient(HDC hdc, int width, int height) {
             void* dispFam = gdip::CreateBestUiFontFamily(true);
             void* iconFam = gdip::CreateFluentIconFontFamily();
 
-            // Üst araç çubuğu
-            float topY = 12.0f * s;
-            float btnH = 28.0f * s;
+            const float listW = w - pad * 2.0f;
+            const float listTop = static_cast<float>(ListDipTop()) * s;
+            const float footerH = static_cast<float>(kFooterDipH) * s;
+            const float listBottom = h - footerH;
+            const float rowH = static_cast<float>(RowDipH()) * s;
+            const DateYMD today = ScheduleService::GetCurrentLocalDateTime().date;
+            constexpr int kNear = gdip::kStringAlignmentNear;
+            constexpr int kCenter = gdip::kStringAlignmentCenter;
+            constexpr int kFar = gdip::kStringAlignmentFar;
 
-            auto drawBtn = [&](RECT& outRc, float x, float bw, BtnId id, const wchar_t* label, bool highlighted = false) {
-                outRc = {static_cast<LONG>(x), static_cast<LONG>(topY),
-                         static_cast<LONG>(x + bw), static_cast<LONG>(topY + btnH)};
-                uint32_t fill = highlighted ? pal.bgHighlight : (hoveredBtn_ == id ? btnHover : btnBg);
-                uint32_t bdr = highlighted ? pal.borderAccent : (hoveredBtn_ == id ? pal.borderAccentSoft : borderCol);
-                gdip::FillRoundedRect(g, x, topY, bw, btnH, 8.0f * s, fill);
-                gdip::StrokeRoundedRect(g, x, topY, bw, btnH, 8.0f * s, bdr, highlighted ? 1.2f : 1.0f);
-                gdip::DrawTextBox(g, label, uiFam, 11.2f * s, highlighted, highlighted ? accent : textPrimary,
-                                  x, topY, bw, btnH, gdip::kStringAlignmentCenter, gdip::kStringAlignmentCenter);
+            auto text = [&](const std::wstring& t, float px, bool bold, uint32_t color,
+                            float x, float y, float tw, float th, int align) {
+                gdip::DrawTextBox(g, t, uiFam, px * s, bold, color, x, y, tw, th, align, kCenter);
             };
 
-            drawBtn(tbRc_.prevRc, pad, 30.0f * s, BtnId::PrevMonth, L"◀");
-            drawBtn(tbRc_.nextRc, pad + 34.0f * s, 30.0f * s, BtnId::NextMonth, L"▶");
-            drawBtn(tbRc_.todayRc, pad + 70.0f * s, 68.0f * s, BtnId::Today, Tr(lang, StrId::BtnToday));
-            drawBtn(tbRc_.ramadanRc, pad + 144.0f * s, 128.0f * s, BtnId::Ramadan,
-                    ramadanMode_ ? Tr(lang, StrId::BtnMonthly) : Tr(lang, StrId::BtnRamadan), ramadanMode_);
-            drawBtn(tbRc_.daysRc, pad + 278.0f * s, 104.0f * s, BtnId::Days, Tr(lang, StrId::BtnReligiousDays), daysMode_);
+            const float colDateW = listW * 0.18f;
+            const float colHijriW = listW * 0.22f;
+            const float colPrayerW = (listW - colDateW - colHijriW) / 6.0f;
 
+            // Rows are drawn first: the toolbar, cards and footer painted afterwards cover what scrolls past them.
+            const float tableTop = 122.0f * s;
             if (!daysMode_) {
-                float rightX = w - pad;
-                float htmlW = 96.0f * s;
-                float csvW = 82.0f * s;
-                float syncW = 78.0f * s;
-                rightX -= htmlW;
-                drawBtn(tbRc_.htmlRc, rightX, htmlW, BtnId::ExportHtml, Tr(lang, StrId::BtnExportHtml), true);
-                rightX -= (csvW + 6.0f * s);
-                drawBtn(tbRc_.csvRc, rightX, csvW, BtnId::ExportCsv, Tr(lang, StrId::BtnExportCsv));
-                rightX -= (syncW + 6.0f * s);
-                drawBtn(tbRc_.syncRc, rightX, syncW, BtnId::Sync,
-                        syncBusy_ ? L"…" : Tr(lang, StrId::BtnSync));
-            } else {
-                tbRc_.htmlRc = {};
-                tbRc_.csvRc = {};
-                tbRc_.syncRc = {};
+                gdip::FillRoundedRect(g, pad, tableTop, listW, listBottom - tableTop, 12.0f * s, cardBg);
             }
-
-            // Başlık + konum
-            std::wstring periodTitle;
-            if (daysMode_) {
-                periodTitle = std::wstring(Tr(lang, StrId::BtnReligiousDays)) + L" " + std::to_wstring(viewYear_);
-            } else if (ramadanMode_) {
-                HijriDateYMD hRam = GregorianToHijri(ramadanStart_);
-                periodTitle = std::wstring(Tr(lang, StrId::RamadanTitlePrefix)) + L" " + std::to_wstring(hRam.year);
-            } else {
-                periodTitle = std::wstring(GetFullMonthName(viewMonth_, lang)) + L" " + std::to_wstring(viewYear_);
-            }
-            std::wstring fullTitle = settings_.cityName + L" · " + periodTitle;
-            theme::DrawBrandLogoTile(g, pad, 43.0f * s, 20.0f * s);
-            gdip::DrawTextBox(g, fullTitle, dispFam, 14.5f * s, true, textPrimary,
-                              pad + 26.0f * s, 43.0f * s, w - pad * 2.0f - 26.0f * s, 20.0f * s,
-                              gdip::kStringAlignmentNear, gdip::kStringAlignmentCenter);
-
-            // Sabit Tablo Başlığı
-            float listW = w - pad * 2.0f;
-            float hdrY = 66.0f * s;
-            float hdrH = 22.0f * s;
-            gdip::FillRoundedRect(g, pad, hdrY, listW, hdrH, 6.0f * s, hdrBg);
-            gdip::StrokeRoundedRect(g, pad, hdrY, listW, hdrH, 6.0f * s, borderCol, 1.0f);
-
-            float colDateW = listW * 0.21f;
-            float colHijriW = listW * 0.21f;
-            float colPrayerW = (listW - colDateW - colHijriW) / 6.0f;
-
-            gdip::DrawTextBox(g, Tr(lang, StrId::ColDate), uiFam, 10.5f * s, true, accent,
-                              pad + 8.0f * s, hdrY, colDateW - 8.0f * s, hdrH,
-                              gdip::kStringAlignmentNear, gdip::kStringAlignmentCenter);
-            gdip::DrawTextBox(g, Tr(lang, StrId::ColHijri), uiFam, 10.5f * s, true, accent,
-                              pad + colDateW, hdrY, colHijriW, hdrH,
-                              gdip::kStringAlignmentNear, gdip::kStringAlignmentCenter);
-            if (daysMode_) {
-                gdip::DrawTextBox(g, Tr(lang, StrId::ColReligiousDay), uiFam, 10.5f * s, true, accent,
-                                  pad + colDateW + colHijriW, hdrY, listW - colDateW - colHijriW - 120.0f * s, hdrH,
-                                  gdip::kStringAlignmentNear, gdip::kStringAlignmentCenter);
-                gdip::DrawTextBox(g, Tr(lang, StrId::ColDaysLeft), uiFam, 10.5f * s, true, accent,
-                                  pad + listW - 120.0f * s, hdrY, 112.0f * s, hdrH,
-                                  gdip::kStringAlignmentFar, gdip::kStringAlignmentCenter);
-            } else {
-                for (int c = 0; c < 6; ++c) {
-                    float cx = pad + colDateW + colHijriW + c * colPrayerW;
-                    gdip::DrawTextBox(g, GetEffectivePrayerName(static_cast<PrayerKind>(c), settings_),
-                                      uiFam, 10.5f * s, true, accent,
-                                      cx, hdrY, colPrayerW, hdrH,
-                                      gdip::kStringAlignmentCenter, gdip::kStringAlignmentCenter);
-                }
-            }
-
-            // Satır alanı
-            float listTop = static_cast<float>(kHeaderDipY) * s;
-            float footerH = static_cast<float>(kFooterDipH) * s;
-            float listBottom = h - footerH;
-            float rowH = static_cast<float>(kRowDipH) * s;
-            DateYMD today = ScheduleService::GetCurrentLocalDateTime().date;
 
             if (daysMode_) {
                 static constexpr StrId kHolNames[] = {
@@ -599,46 +546,50 @@ void ImsakiyeWindow::PaintClient(HDC hdc, int width, int height) {
                     int64_t left = r.date.ToEpochDays() - today.ToEpochDays();
                     bool isNext = (i == nextIdx);
                     bool past = left < 0;
+                    float cardH = rowH - 6.0f * s;
 
-                    uint32_t rBg = isNext ? todayBg : (i % 2 == 0 ? cardBg : altRowBg);
-                    gdip::FillRoundedRect(g, pad, ry + 1.0f, listW, rowH - 2.0f, 5.0f * s, rBg);
-                    gdip::StrokeRoundedRect(g, pad, ry + 1.0f, listW, rowH - 2.0f, 5.0f * s,
-                                            isNext ? pal.borderAccent : rowBorder, isNext ? 1.6f : 1.0f);
+                    gdip::FillRoundedRect(g, pad, ry, listW, cardH, 12.0f * s, cardBg);
+                    gdip::StrokeRoundedRect(g, pad, ry, listW, cardH, 12.0f * s,
+                                            isNext ? accent : rowBorder, isNext ? 1.8f * s : 1.0f);
 
-                    wchar_t dBuf[96];
-                    if (r.span > 1) {
-                        DateYMD last = r.date.AddDays(r.span - 1);
-                        if (last.month == r.date.month) {
-                            swprintf_s(dBuf, L"%d–%d %ls", r.date.day, last.day, GetShortMonthName(r.date.month, lang));
-                        } else {
-                            swprintf_s(dBuf, L"%d %ls–%d %ls", r.date.day, GetShortMonthName(r.date.month, lang),
-                                       last.day, GetShortMonthName(last.month, lang));
-                        }
-                    } else {
-                        swprintf_s(dBuf, L"%02d %ls · %ls", r.date.day, GetShortMonthName(r.date.month, lang),
-                                   GetShortWeekdayName(r.date.DayOfWeek(), lang));
-                    }
-                    uint32_t baseCol = past ? textSecondary : textPrimary;
-                    gdip::DrawTextBox(g, dBuf, uiFam, 10.8f * s, isNext, isNext ? gold : baseCol,
-                                      pad + 8.0f * s, ry, colDateW - 8.0f * s, rowH,
-                                      gdip::kStringAlignmentNear, gdip::kStringAlignmentCenter);
-                    // Kandil nights belong to the evening of `date`, so their Hijri day is the next one.
-                    gdip::DrawTextBox(g, FormatHijriDateLocalized(r.date.AddDays(r.isNight ? 1 : 0), lang), uiFam, 10.2f * s, false,
-                                      isNext ? gold : textSecondary,
-                                      pad + colDateW, ry, colHijriW, rowH,
-                                      gdip::kStringAlignmentNear, gdip::kStringAlignmentCenter);
+                    // Date tile
+                    DateYMD last = r.date.AddDays(r.span > 1 ? r.span - 1 : 0);
+                    std::wstring dayText = std::to_wstring(r.date.day);
+                    std::wstring monthText = GetShortMonthName(r.date.month, lang);
+                    if (r.span > 1) dayText += L"–" + std::to_wstring(last.day);
+                    if (last.month != r.date.month) monthText += std::wstring(L"–") + GetShortMonthName(last.month, lang);
+                    float tileX = pad + 6.0f * s, tileY = ry + 4.0f * s, tileW = 64.0f * s, tileH = cardH - 8.0f * s;
+                    gdip::FillRoundedRect(g, tileX, tileY, tileW, tileH, 9.0f * s,
+                                          isNext ? accent : theme::WithAlpha(0x22u, accent));
+                    uint32_t tileText = isNext ? pal.accentTextOnFill : (past ? textSecondary : accent);
+                    text(dayText, 15.0f, true, tileText, tileX, tileY + 1.0f * s, tileW, tileH * 0.6f, kCenter);
+                    text(monthText, 9.5f, false, tileText, tileX, tileY + tileH * 0.56f, tileW, tileH * 0.4f, kCenter);
+
+                    float nameX = tileX + tileW + 14.0f * s;
+                    float nameW = listW - (nameX - pad) - 150.0f * s;
                     StrId nameId = r.isArife ? StrId::HolEidFitrEve : kHolNames[static_cast<int>(r.id)];
-                    std::wstring name = Tr(lang, nameId);
-                    gdip::DrawTextBox(g, name, uiFam, 11.2f * s, !past, isNext ? gold : (past ? textSecondary : accent),
-                                      pad + colDateW + colHijriW, ry, listW - colDateW - colHijriW - 120.0f * s, rowH,
-                                      gdip::kStringAlignmentNear, gdip::kStringAlignmentCenter);
+                    text(Tr(lang, nameId), 13.5f, true, past ? textSecondary : textPrimary,
+                         nameX, ry + 4.0f * s, nameW, cardH * 0.48f, kNear);
+                    // Kandil nights belong to the evening of `date`, so their Hijri day is the next one.
+                    std::wstring sub = std::wstring(GetShortWeekdayName(r.date.DayOfWeek(), lang)) + L" · " +
+                                       FormatHijriDateLocalized(r.date.AddDays(r.isNight ? 1 : 0), lang);
+                    text(sub, 10.5f, false, textSecondary, nameX, ry + cardH * 0.52f, nameW, cardH * 0.4f, kNear);
+
+                    if (r.isNight) {
+                        gdip::DrawFluentIcon(g, iconFam, L"\uE708", uiFam, L"\u263E", 14.0f * s, gold,
+                                             pad + listW - 136.0f * s, ry, 24.0f * s, cardH);
+                    }
                     wchar_t lBuf[48] = L"";
                     if (left == 0) wcscpy_s(lBuf, Tr(lang, StrId::DaysLeftToday));
                     else if (left == 1) wcscpy_s(lBuf, Tr(lang, StrId::DaysLeftTomorrow));
                     else if (left > 1) swprintf_s(lBuf, Tr(lang, StrId::DaysLeftFmt), static_cast<int>(left));
-                    gdip::DrawTextBox(g, lBuf, uiFam, 10.8f * s, isNext, isNext ? gold : textSecondary,
-                                      pad + listW - 120.0f * s, ry, 112.0f * s, rowH,
-                                      gdip::kStringAlignmentFar, gdip::kStringAlignmentCenter);
+                    if (lBuf[0]) {
+                        float pillW = 96.0f * s, pillH = 24.0f * s;
+                        float pillX = pad + listW - pillW - 10.0f * s, pillY = ry + (cardH - pillH) / 2.0f;
+                        gdip::FillRoundedRect(g, pillX, pillY, pillW, pillH, pillH / 2.0f, isNext ? accent : btnBg);
+                        text(lBuf, 11.0f, true, isNext ? pal.accentTextOnFill : textPrimary,
+                             pillX, pillY, pillW, pillH, kCenter);
+                    }
                 }
             }
 
@@ -649,11 +600,12 @@ void ImsakiyeWindow::PaintClient(HDC hdc, int width, int height) {
                 const auto& r = rows_[i];
                 bool isToday = (r.date == today);
                 bool isFriday = (r.date.DayOfWeek() == 5);
+                bool past = r.date.ToEpochDays() < today.ToEpochDays();
 
-                uint32_t rBg = isToday ? todayBg : (isFriday ? fridayBg : (i % 2 == 0 ? cardBg : altRowBg));
-                gdip::FillRoundedRect(g, pad, ry + 1.0f, listW, rowH - 2.0f, 5.0f * s, rBg);
-                gdip::StrokeRoundedRect(g, pad, ry + 1.0f, listW, rowH - 2.0f, 5.0f * s,
-                                        isToday ? pal.borderAccent : rowBorder, isToday ? 1.6f : 1.0f);
+                if (isToday || isFriday) {
+                    gdip::FillRoundedRect(g, pad + 4.0f * s, ry + 1.0f * s, listW - 8.0f * s, rowH - 2.0f * s,
+                                          8.0f * s, isToday ? accent : fridayBg);
+                }
 
                 wchar_t dBuf[64];
                 if (ramadanMode_) {
@@ -666,39 +618,124 @@ void ImsakiyeWindow::PaintClient(HDC hdc, int width, int height) {
                                GetShortWeekdayName(r.date.DayOfWeek(), lang));
                 }
 
-                uint32_t dCol = isToday ? gold : (isFriday ? gold : textPrimary);
-                gdip::DrawTextBox(g, dBuf, uiFam, 10.8f * s, isToday || isFriday, dCol,
-                                  pad + 8.0f * s, ry, colDateW - 8.0f * s, rowH,
-                                  gdip::kStringAlignmentNear, gdip::kStringAlignmentCenter);
-
-                gdip::DrawTextBox(g, FormatHijriDateLocalized(r.date, lang), uiFam, 10.2f * s, false,
-                                  isToday ? gold : textSecondary,
-                                  pad + colDateW, ry, colHijriW, rowH,
-                                  gdip::kStringAlignmentNear, gdip::kStringAlignmentCenter);
+                uint32_t onFill = pal.accentTextOnFill;
+                uint32_t baseCol = isToday ? onFill : (past ? textSecondary : textPrimary);
+                text(dBuf, 11.0f, isToday, baseCol, pad + 14.0f * s, ry, colDateW - 14.0f * s, rowH, kNear);
+                text(FormatHijriDateLocalized(r.date, lang), 10.5f, false, isToday ? onFill : textSecondary,
+                     pad + colDateW + 6.0f * s, ry, colHijriW - 6.0f * s, rowH, kNear);
 
                 TimeHM times[6] = {r.imsak, r.gunes, r.ogle, r.ikindi, r.aksam, r.yatsi};
                 for (int c = 0; c < 6; ++c) {
-                    float cx = pad + colDateW + colHijriW + c * colPrayerW;
                     bool iftarOrSuhoor = (c == 4) || (ramadanMode_ && c == 0);
-                    uint32_t tCol = isToday ? gold : (iftarOrSuhoor ? accent : textPrimary);
-                    gdip::DrawTextBox(g, times[c].FormatHHMM(), uiFam, 11.2f * s, isToday || iftarOrSuhoor, tCol,
-                                      cx, ry, colPrayerW, rowH,
-                                      gdip::kStringAlignmentCenter, gdip::kStringAlignmentCenter);
+                    text(times[c].FormatHHMM(), 11.5f, isToday || iftarOrSuhoor,
+                         isToday ? onFill : (iftarOrSuhoor ? accent : baseCol),
+                         pad + colDateW + colHijriW + c * colPrayerW, ry, colPrayerW, rowH, kCenter);
                 }
             }
 
-            // Alt bilgi çubuğu
+            // Cover whatever scrolled above the list.
+            gdip::FillRoundedRect(g, 0.0f, 0.0f, w, listTop, 0.0f, bgSurf);
+
+            // Toolbar: view tabs on the left, navigation and export on the right.
+            float topY = 12.0f * s;
+            float btnH = 30.0f * s;
+
+            auto drawBtn = [&](RECT& outRc, float x, float bw, BtnId id, const wchar_t* label) {
+                outRc = {static_cast<LONG>(x), static_cast<LONG>(topY),
+                         static_cast<LONG>(x + bw), static_cast<LONG>(topY + btnH)};
+                gdip::FillRoundedRect(g, x, topY, bw, btnH, 9.0f * s, hoveredBtn_ == id ? btnHover : btnBg);
+                text(label, 11.2f, false, textPrimary, x, topY, bw, btnH, kCenter);
+            };
+            auto drawTab = [&](RECT& outRc, float x, float bw, BtnId id, const wchar_t* label, bool selected) {
+                outRc = {static_cast<LONG>(x), static_cast<LONG>(topY),
+                         static_cast<LONG>(x + bw), static_cast<LONG>(topY + btnH)};
+                if (selected || hoveredBtn_ == id) {
+                    gdip::FillRoundedRect(g, x + 2.0f * s, topY + 2.0f * s, bw - 4.0f * s, btnH - 4.0f * s,
+                                          7.0f * s, selected ? accent : btnHover);
+                }
+                text(label, 11.0f, selected, selected ? pal.accentTextOnFill : textPrimary,
+                     x + 2.0f * s, topY, bw - 4.0f * s, btnH, kCenter);
+            };
+
+            gdip::FillRoundedRect(g, pad, topY, 342.0f * s, btnH, 9.0f * s, btnBg);
+            drawTab(tbRc_.monthlyRc, pad, 108.0f * s, BtnId::Monthly, Tr(lang, StrId::BtnMonthly),
+                    !daysMode_ && !ramadanMode_);
+            drawTab(tbRc_.ramadanRc, pad + 108.0f * s, 138.0f * s, BtnId::Ramadan, Tr(lang, StrId::BtnRamadan),
+                    ramadanMode_);
+            drawTab(tbRc_.daysRc, pad + 246.0f * s, 96.0f * s, BtnId::Days, Tr(lang, StrId::BtnReligiousDays),
+                    daysMode_);
+
+            float rightX = w - pad;
+            auto fromRight = [&](RECT& outRc, float bw, BtnId id, const wchar_t* label, float gap) {
+                rightX -= bw;
+                drawBtn(outRc, rightX, bw, id, label);
+                rightX -= gap;
+            };
+            if (!daysMode_) {
+                fromRight(tbRc_.htmlRc, 90.0f * s, BtnId::ExportHtml, Tr(lang, StrId::BtnExportHtml), 4.0f * s);
+                fromRight(tbRc_.csvRc, 68.0f * s, BtnId::ExportCsv, Tr(lang, StrId::BtnExportCsv), 4.0f * s);
+                fromRight(tbRc_.syncRc, 68.0f * s, BtnId::Sync, syncBusy_ ? L"…" : Tr(lang, StrId::BtnSync), 10.0f * s);
+            } else {
+                tbRc_.htmlRc = {};
+                tbRc_.csvRc = {};
+                tbRc_.syncRc = {};
+            }
+            fromRight(tbRc_.nextRc, 28.0f * s, BtnId::NextMonth, L"▶", 3.0f * s);
+            fromRight(tbRc_.todayRc, 62.0f * s, BtnId::Today, Tr(lang, StrId::BtnToday), 3.0f * s);
+            fromRight(tbRc_.prevRc, 28.0f * s, BtnId::PrevMonth, L"◀", 0.0f);
+
+            // Summary card: city and period on the left, the live countdown on the right.
+            std::wstring periodTitle;
+            if (daysMode_) {
+                periodTitle = std::wstring(Tr(lang, StrId::BtnReligiousDays)) + L" " + std::to_wstring(viewYear_);
+            } else if (ramadanMode_) {
+                HijriDateYMD hRam = GregorianToHijri(ramadanStart_);
+                periodTitle = std::wstring(Tr(lang, StrId::RamadanTitlePrefix)) + L" " + std::to_wstring(hRam.year);
+            } else {
+                periodTitle = std::wstring(GetFullMonthName(viewMonth_, lang)) + L" " + std::to_wstring(viewYear_);
+            }
+            const float heroY = 52.0f * s, heroH = 62.0f * s;
+            const uint32_t white = 0xFFFFFFFFu, softWhite = 0xD0FFFFFFu;
+            gdip::FillRoundedRect(g, pad, heroY, listW, heroH, 14.0f * s, 0xFF17484Fu);
+            float ring = 46.0f * s;
+            gdip::StrokeRoundedRect(g, pad + listW * 0.52f, heroY + 8.0f * s, ring, ring, ring / 2.0f,
+                                    0x50F2C759u, 6.0f * s);
+            theme::DrawBrandLogoTile(g, pad + 14.0f * s, heroY + 14.0f * s, 34.0f * s);
+            text(settings_.cityName, 11.0f, false, softWhite,
+                 pad + 60.0f * s, heroY + 8.0f * s, listW * 0.45f, 18.0f * s, kNear);
+            gdip::DrawTextBox(g, periodTitle, dispFam, 19.0f * s, true, white,
+                              pad + 60.0f * s, heroY + 26.0f * s, listW * 0.45f, 28.0f * s, kNear, kCenter);
+            std::wstring countdown = BuildCountdownText();
+            size_t split = countdown.rfind(L" · ");
+            if (split != std::wstring::npos) {
+                text(countdown.substr(0, split), 11.0f, false, softWhite,
+                     pad + listW * 0.55f, heroY + 8.0f * s, listW * 0.45f - 16.0f * s, 18.0f * s, kFar);
+                gdip::DrawTextBox(g, countdown.substr(split + 3), dispFam, 20.0f * s, true, white,
+                                  pad + listW * 0.55f, heroY + 26.0f * s, listW * 0.45f - 16.0f * s, 28.0f * s,
+                                  kFar, kCenter);
+            }
+
+            // Fixed column titles
+            if (!daysMode_) {
+                float hdrY = tableTop;
+                float hdrH = listTop - tableTop;
+                gdip::FillRoundedRect(g, pad, hdrY, listW, hdrH, 12.0f * s, cardBg);
+                gdip::FillRoundedRect(g, pad, listTop - 12.0f * s, listW, 12.0f * s, 0.0f, cardBg);  // square bottom
+                text(Tr(lang, StrId::ColDate), 10.5f, true, textSecondary,
+                     pad + 14.0f * s, hdrY, colDateW - 14.0f * s, hdrH, kNear);
+                text(Tr(lang, StrId::ColHijri), 10.5f, true, textSecondary,
+                     pad + colDateW + 6.0f * s, hdrY, colHijriW - 6.0f * s, hdrH, kNear);
+                for (int c = 0; c < 6; ++c) {
+                    text(GetEffectivePrayerName(static_cast<PrayerKind>(c), settings_), 10.5f, true, textSecondary,
+                         pad + colDateW + colHijriW + c * colPrayerW, hdrY, colPrayerW, hdrH, kCenter);
+                }
+                gdip::FillRoundedRect(g, pad, listTop - 1.0f, listW, 1.0f, 0.0f, borderCol);
+            }
+
+            // Footer: sync and export messages, otherwise the hint.
             gdip::FillRoundedRect(g, 0.0f, listBottom, w, footerH, 0.0f, bgSurf);
             const wchar_t* footerTxt = statusText_.empty() ? Tr(lang, StrId::ImsakiyeFooterHint) : statusText_.c_str();
-            gdip::FillRoundedRect(g, pad, listBottom + 3.0f * s, listW, footerH - 6.0f * s, 8.0f * s, cardBg);
-            gdip::StrokeRoundedRect(g, pad, listBottom + 3.0f * s, listW, footerH - 6.0f * s, 8.0f * s, pal.borderAccentSoft, 1.0f);
-            float cdW = listW * 0.62f;
-            gdip::DrawTextBox(g, BuildCountdownText(), dispFam, 12.5f * s, true, accent,
-                              pad + 10.0f * s, listBottom + 3.0f * s, cdW - 10.0f * s, footerH - 6.0f * s,
-                              gdip::kStringAlignmentNear, gdip::kStringAlignmentCenter);
-            gdip::DrawTextBox(g, footerTxt, uiFam, 9.2f * s, false, textSecondary,
-                              pad + cdW, listBottom + 3.0f * s, listW - cdW - 10.0f * s, footerH - 6.0f * s,
-                              gdip::kStringAlignmentFar, gdip::kStringAlignmentCenter);
+            text(footerTxt, 9.5f, false, textSecondary, pad, listBottom, listW, footerH, kCenter);
 
             if (iconFam) gdip::GdipDeleteFontFamily(iconFam);
             if (dispFam) gdip::GdipDeleteFontFamily(dispFam);
@@ -731,8 +768,8 @@ LRESULT ImsakiyeWindow::WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
         case WM_GETMINMAXINFO: {
             auto* mmi = reinterpret_cast<MINMAXINFO*>(lParam);
             if (mmi) {
-                mmi->ptMinTrackSize.x = static_cast<LONG>(std::llround(700.0 * scale_));
-                mmi->ptMinTrackSize.y = static_cast<LONG>(std::llround(440.0 * scale_));
+                mmi->ptMinTrackSize.x = static_cast<LONG>(std::llround(760.0 * scale_));
+                mmi->ptMinTrackSize.y = static_cast<LONG>(std::llround(480.0 * scale_));
             }
             return 0;
         }
@@ -744,7 +781,7 @@ LRESULT ImsakiyeWindow::WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
             if (wParam == 1) {
                 RECT rc{};
                 GetClientRect(hWnd, &rc);
-                rc.top = rc.bottom - static_cast<LONG>(std::llround(kFooterDipH * scale_));
+                rc.bottom = static_cast<LONG>(std::llround(116.0 * scale_));  // the countdown card
                 InvalidateRect(hWnd, &rc, FALSE);
             }
             return 0;
@@ -776,7 +813,7 @@ LRESULT ImsakiyeWindow::WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
             si.fMask = SIF_ALL;
             GetScrollInfo(hWnd, SB_VERT, &si);
             int pos = si.nPos;
-            int step = static_cast<int>(std::llround(kRowDipH * scale_));
+            int step = static_cast<int>(std::llround(RowDipH() * scale_));
             switch (LOWORD(wParam)) {
                 case SB_LINEUP: pos -= step; break;
                 case SB_LINEDOWN: pos += step; break;
@@ -792,7 +829,7 @@ LRESULT ImsakiyeWindow::WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
 
         case WM_MOUSEWHEEL: {
             int delta = GET_WHEEL_DELTA_WPARAM(wParam);
-            int step = static_cast<int>(std::llround(kRowDipH * scale_ * 2.0));
+            int step = static_cast<int>(std::llround(RowDipH() * scale_ * 2.0));
             scrollY_ -= (delta > 0 ? step : -step);
             RECT rc{};
             GetClientRect(hWnd, &rc);
@@ -848,27 +885,30 @@ LRESULT ImsakiyeWindow::WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
             } else if (hit == BtnId::Today) {
                 LocalDateTime now = ScheduleService::GetCurrentLocalDateTime();
                 if (!daysMode_) ramadanMode_ = false;
-                viewYear_ = now.date.year;
+                viewYear_ = daysMode_ ? CurrentHolyDaysYear() : now.date.year;
                 viewMonth_ = now.date.month;
+                scrollY_ = 0;
+                LoadRows();
+                if (!daysMode_) ScrollToToday();
+                InvalidateRect(hWnd, nullptr, FALSE);
+            } else if (hit == BtnId::Monthly) {
+                ramadanMode_ = false;
+                daysMode_ = false;
                 scrollY_ = 0;
                 LoadRows();
                 InvalidateRect(hWnd, nullptr, FALSE);
             } else if (hit == BtnId::Ramadan) {
-                ramadanMode_ = !ramadanMode_;
+                ramadanMode_ = true;
                 daysMode_ = false;
-                if (ramadanMode_) {
-                    LocalDateTime now = ScheduleService::GetCurrentLocalDateTime();
-                    ramadanStart_ = FindNextOrCurrentRamadanStart(now.date);
-                }
+                LocalDateTime now = ScheduleService::GetCurrentLocalDateTime();
+                ramadanStart_ = FindNextOrCurrentRamadanStart(now.date);
                 scrollY_ = 0;
                 LoadRows();
                 InvalidateRect(hWnd, nullptr, FALSE);
             } else if (hit == BtnId::Days) {
-                daysMode_ = !daysMode_;
-                if (daysMode_) {
-                    ramadanMode_ = false;
-                    viewYear_ = ScheduleService::GetCurrentLocalDateTime().date.year;
-                }
+                daysMode_ = true;
+                ramadanMode_ = false;
+                viewYear_ = CurrentHolyDaysYear();
                 scrollY_ = 0;
                 LoadRows();
                 InvalidateRect(hWnd, nullptr, FALSE);

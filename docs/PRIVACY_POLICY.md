@@ -12,7 +12,7 @@ Son güncelleme: 2026-11-21
    - "Diyanet/Aladhan aylık eşitlemesi" seçeneği açık olduğunda uygulama, seçtiğiniz şehir koordinatları için yalnızca ayda bir kez `api.aladhan.com` adresinden aylık vakit takvimini indirir. Özelliği kapattığınızda uygulama tamamen çevrimdışı astronomik hesaplama ile çalışır.
    - Ayarlardaki **"Açılışta konumumu otomatik güncelle"** seçeneği varsayılan olarak açıktır. Uygulama açılışında önce Windows Konum Hizmeti kullanılır (çevrimdışı katalog dışındaki koordinatlar için şehir adını çözmek üzere `api.bigdatacloud.net` adresine yalnızca koordinat gönderilebilir); kullanılamazsa IP tabanlı yaklaşık konum (`ipwho.is`, `free.freeipapi.com`, `ipapi.co`, `ipinfo.io`, `get.geojs.io`) denenir. Bu seçeneği kapatabilir veya konumu elle seçebilirsiniz.
    - Şehir araması yazarken arama sorgusu ve bağlantı IP adresi, dünya çapındaki şehir sonuçları için `geocoding-api.open-meteo.com` hizmetine gönderilir. Yerleşik şehir kataloğu çevrimdışı kullanılabilir.
-4. **Arka Plan ve Kaynaklar:** Uygulama yalnızca kullanıcı açıkça etkinleştirdiğinde Windows oturum açılışında başlatılır.
+4. **Arka Plan ve Kaynaklar:** Uygulama varsayılan olarak Windows oturum açılışında başlatılır; bunu uygulama ayarlarından veya Windows Başlangıç Uygulamaları bölümünden kapatabilirsiniz.
 
 ---
 

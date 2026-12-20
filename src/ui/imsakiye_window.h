@@ -37,13 +37,16 @@ public:
     void RefreshIfOpen();
 
 private:
-    enum class BtnId { None, PrevMonth, NextMonth, Today, Ramadan, Days, Sync, ExportCsv, ExportHtml };
+    enum class BtnId { None, PrevMonth, NextMonth, Today, Monthly, Ramadan, Days, Sync, ExportCsv, ExportHtml };
 
     static LRESULT CALLBACK WndProcStatic(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
     LRESULT WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
     void LoadRows();
+    void ScrollToToday();
     size_t RowCount() const { return daysMode_ ? days_.size() : rows_.size(); }
+    int RowDipH() const { return daysMode_ ? 52 : 28; }
+    int ListDipTop() const { return daysMode_ ? 122 : 150; }  // below toolbar, summary card and column titles
     std::wstring BuildCountdownText() const;  // live footer: next prayer / iftar-sahur / next holy day
     void StartBackgroundSync();
     void ExportCsv();
@@ -80,6 +83,7 @@ private:
         RECT prevRc{};
         RECT nextRc{};
         RECT todayRc{};
+        RECT monthlyRc{};
         RECT ramadanRc{};
         RECT daysRc{};
         RECT syncRc{};
