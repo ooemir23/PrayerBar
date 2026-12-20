@@ -26,12 +26,12 @@ Goal: publish the macOS menu bar app (EzanBar in Turkish, AzanBar elsewhere) on 
   - App Information: Category `Lifestyle`, Content Rights `No`, Age Rating `4+`.
   - 4 in-app purchases (`pro`, `tip.small`, `tip.medium`, `tip.large`): localizations verified and Pro-page review screenshots uploaded; all 4 are in `Prepare for Submission` (ready to add for review).
   - Version 1.0: Copyright `2026 Onur Oguzhan Emir`, Build `1.0 (1)` selected, Sign-in required unchecked, Review Notes and App Review contact information entered and saved.
+- Business: Paid Apps agreement is Active (bank account and U.S. tax forms submitted).
 
 ## Remaining
 
-1. **Owner only — Paid Apps agreement:** Complete bank account and tax forms in App Store Connect -> Business (currently "Pending User Info"; in-app purchases will not work until Paid Apps is Active).
-2. **Sandbox / TestFlight testing:** Verify location, notifications, sounds and CSV/HTML export in the signed sandboxed app, and verify purchases and restore via TestFlight (Build `1.0 (1)`) or Sandbox Apple account once Paid Apps is Active.
-3. **Submit for review (explicit owner OK required):** Do not click "Add for Review" or submit version 1.0 or the 4 in-app purchases without the owner's explicit OK. When submitting, make sure version 1.0 and all 4 in-app purchases are included in the review submission.
+1. **Sandbox / TestFlight testing:** Verify location, notifications, sounds and CSV/HTML export in the signed sandboxed app, and verify purchases and restore via TestFlight (Build `1.0 (1)`) or Sandbox Apple account now that Paid Apps is Active.
+2. **Submit for review (explicit owner OK required):** Do not click "Add for Review" or submit version 1.0 or the 4 in-app purchases without the owner's explicit OK. When submitting, make sure version 1.0 and all 4 in-app purchases are included in the review submission.
 
 ## Also open
 
