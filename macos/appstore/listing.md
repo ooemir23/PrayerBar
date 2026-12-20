@@ -84,3 +84,9 @@ No tracking. The developer collects no data. (City coordinates go to api.aladhan
 - [ ] Mac App Store provisioning profile and "Mac Installer Distribution" certificate
 - [ ] Screenshots (2880×1800), a sharp 1024×1024 icon
 - [ ] Sandbox test of purchases, restore, location, notifications, sounds and export
+
+## Screenshots and package
+
+- Screenshots: run the app with `--snapshot <dir> 1` (Turkish) or `2` (English) from an unsandboxed copy, then `swift macos/appstore/screenshots.swift <dir> <en|tr> <out>`. en-US and tr are uploaded; other languages show the en-US set.
+- Package: `macos/package-store.sh <profile.provisionprofile> "<Mac installer identity>"` (universal). Needs a Mac App Store profile for com.ooemir.prayerbar and a Mac Installer Distribution certificate; neither exists yet.
+- Icon: `swift macos/appstore/icon.swift macos/AppIcon.png`.

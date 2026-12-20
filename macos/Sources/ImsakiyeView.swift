@@ -133,7 +133,7 @@ struct ImsakiyeView: View {
         card {
             VStack(spacing: 0) {
                 line([L("Tarih"), L("Hicri")] + prayerNames)
-                    .font(.caption.weight(.semibold)).foregroundStyle(.secondary).textCase(.uppercase)
+                    .font(.caption.weight(.semibold)).foregroundStyle(.secondary).textCase(.uppercase).environment(\.locale, appLocale)
                     .padding(.vertical, 9)
                 Divider()
                 ScrollViewReader { proxy in

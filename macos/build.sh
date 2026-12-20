@@ -4,7 +4,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT=build/macos
 APP="$OUT/AzanBar.app"
-TARGET="$(uname -m)-apple-macos14.0"
+# ARCH builds for the other processor (package-store.sh); tests then stay off.
+ARCH="${ARCH:-$(uname -m)}"
+TARGET="$ARCH-apple-macos14.0"
 rm -rf "$OUT"
 mkdir -p "$OUT/obj" "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
@@ -20,7 +22,7 @@ swiftc "${SWIFT[@]}" macos/Sources/{Model,Alerts,Daily,System,Tones,BigReminder,
 
 # The test file is its own main.swift.
 swiftc "${SWIFT[@]}" macos/Sources/{Model,Alerts,Daily,System,Tones,BigReminder,Imsakiye,ImsakiyeView,ReligiousDays,Localization,MenuBar,Store}.swift macos/tests/main.swift "$OUT"/obj/*.o -lc++ -o "$OUT/tests"
-"$OUT/tests"
+if [ "$ARCH" = "$(uname -m)" ]; then "$OUT/tests"; fi
 
 cp macos/Info.plist "$APP/Contents/"
 cp assets/sounds/*.mp3 "$APP/Contents/Resources/"
@@ -40,8 +42,8 @@ cp macos/PrivacyInfo.xcprivacy "$APP/Contents/Resources/"
 ICONS="$OUT/AppIcon.iconset"
 mkdir -p "$ICONS"
 for size in 16 32 128 256 512; do
-    sips -z $size $size website/images/app-icon.png --out "$ICONS/icon_${size}x$size.png" >/dev/null
-    sips -z $((size * 2)) $((size * 2)) website/images/app-icon.png --out "$ICONS/icon_${size}x$size@2x.png" >/dev/null
+    sips -z $size $size macos/AppIcon.png --out "$ICONS/icon_${size}x$size.png" >/dev/null
+    sips -z $((size * 2)) $((size * 2)) macos/AppIcon.png --out "$ICONS/icon_${size}x$size@2x.png" >/dev/null
 done
 iconutil -c icns "$ICONS" -o "$APP/Contents/Resources/AppIcon.icns"
 # Signed with the sandbox the Mac App Store requires, so local runs behave like the store build.

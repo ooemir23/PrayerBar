@@ -34,7 +34,7 @@ struct PanelView: View {
                 }
                 Spacer()
                 Button { model.stopSound() } label: {
-                    if currentLanguage == 1 { Text("Sesi durdur") } else { Image(systemName: "speaker.slash.fill") }
+                    Image(systemName: "speaker.slash.fill") // the text did not fit beside the other buttons
                 }
                 .help(L("Sesi durdur"))
                 Button(L("Çıkış")) { NSApp.terminate(nil) }
