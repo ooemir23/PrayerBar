@@ -647,7 +647,7 @@ int TestRamadanIftarSahurModeAndGlobalAutoLang() {
     st.nextPrayerDateTime = {ramDay, 5, 10, 0};
     cfg.ramadanIftarSahurMode = true;
     cfg.language = AppLanguage::Turkish;
-    CHECK(FormatTaskbar(st, cfg).line1 == L"Sahura kalan");
+    CHECK(FormatTaskbar(st, cfg).line1 == L"Sahura");
 
     cfg.language = AppLanguage::English;
     CHECK(FormatTaskbar(st, cfg).line1 == L"Until Suhoor");
