@@ -689,6 +689,9 @@ int TestMicrosoftStoreIapHelpersAndLicenseSync() {
     std::filesystem::remove_all(tempDir, ec);
     {
         DateYMD day0{2026, 11, 21};
+        // Pin the install day: without it the trial is counted from the real date and this block rots.
+        CHECK(WriteFileAtomicallyUtf8(tempDir + L"\\license.json",
+                                      "{\"firstLaunchEpochDays\": " + std::to_string(day0.ToEpochDays()) + "}"));
         LicenseManager lmReloaded(tempDir, false);
         StoreLicenseSnapshot lifeSnap;
         lifeSnap.storeAvailable = true;
