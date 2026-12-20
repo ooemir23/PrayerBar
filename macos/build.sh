@@ -31,6 +31,11 @@ for pair in en:AzanBar tr:EzanBar; do
 done
 # The permission prompt, in the system's language.
 printf 'NSLocationUsageDescription = "Namaz vakitlerini bulunduğunuz yere göre hesaplamak için.";\nNSLocationWhenInUseUsageDescription = "Namaz vakitlerini bulunduğunuz yere göre hesaplamak için.";\n' >> "$APP/Contents/Resources/tr.lproj/InfoPlist.strings"
+# The other app languages: listed by the App Store, and used for the permission prompt.
+for pair in "ar:يُستخدم موقعك لحساب أوقات الصلاة حيث أنت." "de:Ihr Standort dient zur Berechnung der Gebetszeiten an Ihrem Ort." "fr:Votre position sert à calculer les heures de prière là où vous êtes." "id:Lokasi Anda digunakan untuk menghitung jadwal sholat di tempat Anda." "ur:آپ کا مقام نماز کے اوقات معلوم کرنے کے لیے استعمال ہوتا ہے۔" "bn:আপনার অবস্থান নামাজের সময় হিসাব করতে ব্যবহৃত হয়।" "ms:Lokasi anda digunakan untuk mengira waktu solat di tempat anda." "fa:موقعیت شما برای محاسبه اوقات نماز استفاده می‌شود." "ru:Ваше местоположение нужно для расчёта времени намаза." "es:Su ubicación se usa para calcular las horas de oración donde está."; do
+    mkdir -p "$APP/Contents/Resources/${pair%%:*}.lproj"
+    printf 'NSLocationUsageDescription = "%s";\nNSLocationWhenInUseUsageDescription = "%s";\n' "${pair#*:}" "${pair#*:}" > "$APP/Contents/Resources/${pair%%:*}.lproj/InfoPlist.strings"
+done
 cp macos/PrivacyInfo.xcprivacy "$APP/Contents/Resources/"
 ICONS="$OUT/AppIcon.iconset"
 mkdir -p "$ICONS"

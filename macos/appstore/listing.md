@@ -47,9 +47,19 @@ Description:
 >
 > Pro (one-time purchase, no subscription): your own sound file, extra menu bar styles, CSV and HTML export.
 
-## Other store names
+## Other store languages (name / subtitle)
 
-ar `AzanBar: أوقات الصلاة` · id `AzanBar: Jadwal Sholat` · ms `AzanBar: Waktu Solat` · fr `AzanBar: Heures de Prière` · de `AzanBar: Gebetszeiten`
+Persian is in the app but App Store Connect has no Persian listing. Each language also needs a description and keywords on the version page.
+
+- Arabic: `AzanBar: أوقات الصلاة` / `بلا إعلانات، في شريط القوائم`
+- Bangla: `AzanBar: নামাজের সময়` / `বিজ্ঞাপনহীন, মেনু বারে`
+- German: `AzanBar: Gebetszeiten` / `Werbefrei, in der Menüleiste`
+- French: `AzanBar: Heures de Prière` / `Sans pub, barre des menus`
+- Indonesian: `AzanBar: Jadwal Sholat` / `Tanpa iklan, di bilah menu`
+- Urdu: `AzanBar: اوقات نماز` / `اشتہارات سے پاک، مینو بار میں`
+- Malay: `AzanBar: Waktu Solat` / `Tanpa iklan, di bar menu`
+- Russian: `AzanBar: Время намаза` / `Без рекламы, в строке меню`
+- Spanish (Spain): `AzanBar: Horas de Oración` / `Sin anuncios, en tu barra`
 
 ## URLs
 
