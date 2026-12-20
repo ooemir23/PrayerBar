@@ -25,14 +25,13 @@ Goal: publish the macOS menu bar app (EzanBar in Turkish, AzanBar elsewhere) on 
   - App Privacy: privacy URL `https://prayerbar.ooemir.com/privacy`, "No, we do not collect data from this app" published.
   - App Information: Category `Lifestyle`, Content Rights `No`, Age Rating `4+`.
   - 4 in-app purchases (`pro`, `tip.small`, `tip.medium`, `tip.large`): localizations verified and Pro-page review screenshots uploaded; all 4 are in `Prepare for Submission` (ready to add for review).
-  - Version 1.0: Copyright `2026 Onur Oguzhan Emir`, Build `1.0 (1)` selected, Sign-in required unchecked, Review Notes entered and saved.
+  - Version 1.0: Copyright `2026 Onur Oguzhan Emir`, Build `1.0 (1)` selected, Sign-in required unchecked, Review Notes and App Review contact information entered and saved.
 
 ## Remaining
 
-1. **App Review Contact Information (Version 1.0):** First name, last name, phone number and email are still blank under App Review Information and must be filled in before submission.
-2. **Owner only — Paid Apps agreement:** Complete bank account and tax forms in App Store Connect -> Business (currently "Pending User Info"; in-app purchases will not work until Paid Apps is Active).
-3. **Sandbox / TestFlight testing:** Verify location, notifications, sounds and CSV/HTML export in the signed sandboxed app, and verify purchases and restore via TestFlight (Build `1.0 (1)`) or Sandbox Apple account once Paid Apps is Active.
-4. **Submit for review (explicit owner OK required):** Do not click "Add for Review" or submit version 1.0 or the 4 in-app purchases without the owner's explicit OK. When submitting, make sure version 1.0 and all 4 in-app purchases are included in the review submission.
+1. **Owner only — Paid Apps agreement:** Complete bank account and tax forms in App Store Connect -> Business (currently "Pending User Info"; in-app purchases will not work until Paid Apps is Active).
+2. **Sandbox / TestFlight testing:** Verify location, notifications, sounds and CSV/HTML export in the signed sandboxed app, and verify purchases and restore via TestFlight (Build `1.0 (1)`) or Sandbox Apple account once Paid Apps is Active.
+3. **Submit for review (explicit owner OK required):** Do not click "Add for Review" or submit version 1.0 or the 4 in-app purchases without the owner's explicit OK. When submitting, make sure version 1.0 and all 4 in-app purchases are included in the review submission.
 
 ## Also open
 
