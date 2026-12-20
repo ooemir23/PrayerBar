@@ -207,7 +207,7 @@ func shown(_ style: Int, _ template: String = "", seconds: Bool = false) -> PBDi
     istanbul.menuDisplay(style: style, template: template, seconds: seconds, ramadan: true, at: afternoon)
 }
 check(shown(plainStyle).line1.hasPrefix("İkindi 1:"), "plain: \(shown(plainStyle).line1)")
-check(shown(0).line1 == "İkindiye kalan" && !shown(0).line2.isEmpty, "classic: \(shown(0).line1)")
+check(shown(0).line1 == "İkindiye" && !shown(0).line2.isEmpty, "classic: \(shown(0).line1)")
 check(shown(1).line1.hasPrefix("İ→1"), "arrow: \(shown(1).line1)")
 check(shown(3).line1.hasPrefix("İkindi · 15:"), "with time: \(shown(3).line1)")
 check(shown(4).showPhaseIcon && shown(6).showDot, "icon and dot")

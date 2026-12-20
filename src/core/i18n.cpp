@@ -1070,7 +1070,7 @@ std::wstring FormatQiblaLabelLocalized(double latitude, double longitude, AppLan
 
 const wchar_t* GetStyleFriendlyNameLocalized(TaskbarDisplayStyle style, AppLanguage lang) {
     static constexpr LangRow kNames[9] = {
-        {L"İki Satır Klasik (İkindiye kalan / 23 dk)", L"Two-Line Classic (Until Asr / 23 min)", L"سطرين كلاسيكي", L"Zweizeilig Klassisch", L"Deux lignes classique", L"Dua Baris Klasik", L"دو لائن کلاسک", L"দুই লাইন ক্লাসিক", L"Dua Baris Klasik", L"دوخطی کلاسیک", L"Две строки, классика", L"Dos líneas clásico"},
+        {L"İki Satır Klasik (İkindiye / 23 dk)", L"Two-Line Classic (Until Asr / 23 min)", L"سطرين كلاسيكي", L"Zweizeilig Klassisch", L"Deux lignes classique", L"Dua Baris Klasik", L"دو لائن کلاسک", L"দুই লাইন ক্লাসিক", L"Dua Baris Klasik", L"دوخطی کلاسیک", L"Две строки, классика", L"Dos líneas clásico"},
         {L"Kompakt Ok (İ→23Dk)", L"Compact Arrow (A→23m)", L"سهم مضغوط", L"Kompakt Pfeil", L"Flèche compacte", L"Panah Ringkas", L"مختصر تیر", L"সংক্ষিপ্ত তীর", L"Anak Panah Ringkas", L"پیکان فشرده", L"Компактная стрелка", L"Flecha compacta"},
         {L"Aralıklı Ok (İ → 23 dk)", L"Spaced Arrow (A → 23 min)", L"سهم متباعد", L"Pfeil mit Abstand", L"Flèche espacée", L"Panah Berjarak", L"فاصلے والا تیر", L"ফাঁকা তীর", L"Anak Panah Berjarak", L"پیکان با فاصله", L"Стрелка с отступами", L"Flecha espaciada"},
         {L"Saatli İki Satır (İkindi · 15:25 / 23 dk)", L"Two-Line + Time (Asr · 15:25 / 23 min)", L"سطرين مع الوقت", L"Zweizeilig + Zeit", L"Deux lignes + Heure", L"Dua Baris + Jam", L"دو لائن + وقت", L"দুই লাইন + সময়", L"Dua Baris + Waktu", L"دوخطی + ساعت", L"Две строки + время", L"Dos líneas + hora"},

@@ -139,7 +139,7 @@ int TestDisplayFormatterStylesAndTooltip() {
 
     settings.displayStyle = TaskbarDisplayStyle::TwoLineClassic;
     auto f1 = FormatTaskbar(state, settings);
-    CHECK(f1.line1 == L"İkindiye kalan");
+    CHECK(f1.line1 == L"İkindiye");
     CHECK(f1.hasLine2 && f1.line2 == L"23 dk");
 
     settings.displayStyle = TaskbarDisplayStyle::CompactArrow;
@@ -634,14 +634,14 @@ int TestRamadanIftarSahurModeAndGlobalAutoLang() {
     cfg.displayStyle = TaskbarDisplayStyle::TwoLineClassic;
     cfg.ramadanIftarSahurMode = true;
     cfg.language = AppLanguage::Turkish;
-    CHECK(FormatTaskbar(st, cfg).line1 == L"İftara kalan");
+    CHECK(FormatTaskbar(st, cfg).line1 == L"İftara");
 
     cfg.language = AppLanguage::English;
     CHECK(FormatTaskbar(st, cfg).line1 == L"Until Iftar");
 
     cfg.ramadanIftarSahurMode = false;
     cfg.language = AppLanguage::Turkish;
-    CHECK(FormatTaskbar(st, cfg).line1 == L"Akşama kalan");
+    CHECK(FormatTaskbar(st, cfg).line1 == L"Akşama");
 
     st.nextPrayer = PrayerKind::Imsak;
     st.nextPrayerDateTime = {ramDay, 5, 10, 0};

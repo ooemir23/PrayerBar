@@ -214,6 +214,14 @@ std::wstring FormatRemainingHhMm(int64_t remainingSeconds, bool showSeconds) {
     return std::wstring(buf);
 }
 
+// On the bar the countdown sits right below, so Turkish drops the trailing "kalan".
+static std::wstring TaskbarHeading(PrayerKind kind, const AppSettings& settings, bool isRamadan) {
+    std::wstring line = FormatUntilPrayerLine(kind, settings, isRamadan);
+    constexpr std::wstring_view suffix = L" kalan";
+    if (line.ends_with(suffix)) line.resize(line.size() - suffix.size());
+    return line;
+}
+
 FormattedTaskbarDisplay FormatTaskbar(const PrayerCountdownState& state, const AppSettings& settings) {
     AppLanguage eff = ResolveEffectiveLanguage(settings.language);
     bool isRamadan = settings.ramadanIftarSahurMode && (GregorianToHijri(state.calculatedAt.date).month == 9);
@@ -233,7 +241,7 @@ FormattedTaskbarDisplay FormatTaskbar(const PrayerCountdownState& state, const A
 
     switch (settings.displayStyle) {
         case TaskbarDisplayStyle::TwoLineClassic:
-            out.line1 = FormatUntilPrayerLine(state.nextPrayer, settings, isRamadan);
+            out.line1 = TaskbarHeading(state.nextPrayer, settings, isRamadan);
             out.line2 = kalan;
             out.hasLine2 = true;
             return out;
@@ -278,7 +286,7 @@ FormattedTaskbarDisplay FormatTaskbar(const PrayerCountdownState& state, const A
             return FormatCustom(settings.customTemplate, vakit, vakitE, kisa, kalan, kalanKisa, saat, hhmm, state);
     }
 
-    out.line1 = FormatUntilPrayerLine(state.nextPrayer, settings);
+    out.line1 = TaskbarHeading(state.nextPrayer, settings, false);
     out.line2 = kalan;
     out.hasLine2 = true;
     return out;
