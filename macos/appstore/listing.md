@@ -49,7 +49,7 @@ Description:
 
 ## Other store languages (name / subtitle)
 
-Persian is in the app but App Store Connect has no Persian listing. Each language also needs a description and keywords on the version page.
+Persian is in the app but App Store Connect has no Persian listing. Descriptions and keywords for every listed language are in `texts.py` (entered into version 1.0 on 2026-12-20).
 
 - Arabic: `AzanBar: أوقات الصلاة` / `بلا إعلانات، في شريط القوائم`
 - Bangla: `AzanBar: নামাজের সময়` / `বিজ্ঞাপনহীন, মেনু বারে`
