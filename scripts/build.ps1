@@ -191,6 +191,12 @@ if (-not $SkipTests) {
         if ($LASTEXITCODE -ne 0) { throw "cl.exe failed compiling vakit_tests.exe" }
     }
 
-    & $testExe
-    if ($LASTEXITCODE -ne 0) { throw "vakit_tests.exe failed with exit code $LASTEXITCODE" }
+    $testOutput = & $testExe 2>&1 | ForEach-Object { "$_" }
+    $testExit = $LASTEXITCODE
+    $testOutput | Write-Host
+    if ($testExit -ne 0) {
+        # Shows the failing check on the run's summary page, without opening the log.
+        if ($env:GITHUB_ACTIONS) { Write-Host "::error::$(($testOutput | Select-Object -Last 3) -join ' | ')" }
+        throw "vakit_tests.exe failed with exit code $testExit"
+    }
 }
