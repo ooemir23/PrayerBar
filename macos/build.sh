@@ -1,9 +1,9 @@
 #!/bin/bash
-# Builds macos/../build/macos/PrayerBar.app and runs the tests. Needs Xcode command line tools.
+# Builds macos/../build/macos/AzanBar.app (shown as EzanBar on a Turkish Mac) and runs the tests. Needs Xcode command line tools.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT=build/macos
-APP="$OUT/PrayerBar.app"
+APP="$OUT/AzanBar.app"
 TARGET="$(uname -m)-apple-macos14.0"
 rm -rf "$OUT"
 mkdir -p "$OUT/obj" "$APP/Contents/MacOS" "$APP/Contents/Resources"
@@ -25,6 +25,10 @@ swiftc "${SWIFT[@]}" macos/Sources/{Model,Alerts,Daily,System,Tones,BigReminder,
 cp macos/Info.plist "$APP/Contents/"
 cp assets/sounds/*.mp3 "$APP/Contents/Resources/"
 sips -z 36 36 website/images/app-icon.png --out "$APP/Contents/Resources/logo.png" >/dev/null
+for pair in en:AzanBar tr:EzanBar; do
+    mkdir -p "$APP/Contents/Resources/${pair%:*}.lproj"
+    printf 'CFBundleName = "%s";\nCFBundleDisplayName = "%s";\n' "${pair#*:}" "${pair#*:}" > "$APP/Contents/Resources/${pair%:*}.lproj/InfoPlist.strings"
+done
 cp macos/PrivacyInfo.xcprivacy "$APP/Contents/Resources/"
 ICONS="$OUT/AppIcon.iconset"
 mkdir -p "$ICONS"

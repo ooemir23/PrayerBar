@@ -3,7 +3,10 @@
 <plist version="1.0">
 <dict>
   <key>CFBundleIdentifier</key><string>com.ooemir.prayerbar</string>
-  <key>CFBundleName</key><string>PrayerBar</string>
+  <key>CFBundleName</key><string>AzanBar</string>
+  <key>CFBundleDisplayName</key><string>AzanBar</string>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+  <key>LSHasLocalizedDisplayName</key><true/>
   <key>CFBundleExecutable</key><string>PrayerBar</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>0.1.0</string>

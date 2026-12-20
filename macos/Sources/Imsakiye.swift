@@ -90,7 +90,7 @@ struct Imsakiye {
         <style>body{font:13px -apple-system,sans-serif;margin:24px}h1{font-size:20px;color:#0f766e}
         table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:4px 8px;text-align:center}
         th{background:#0f766e;color:#fff}tr:nth-child(even){background:#f4f8f7}</style>
-        <h1>\(escape(title))</h1><p>PrayerBar</p><table>
+        <h1>\(escape(title))</h1><p>\(appName)</p><table>
         \(tr(header, "th"))
         \(rows.map { tr(cells($0), "td") }.joined(separator: "\n"))
         </table></html>

@@ -24,7 +24,15 @@ var layoutDirection: LayoutDirection { isRightToLeft ? .rightToLeft : .leftToRig
 /// For month and weekday names. Digits stay Western, as in the rest of the app.
 var appLocale: Locale { Locale(identifier: languageCodes[currentLanguage - 1] + "@numbers=latn") }
 
+/// The Mac app's public name: EzanBar in Turkish, AzanBar everywhere else.
+var appName: String { currentLanguage == 1 ? "EzanBar" : "AzanBar" }
+
+/// Translation keys still say "PrayerBar"; the Mac name is put in here.
 func L(_ turkish: String) -> String {
+    translated(turkish).replacingOccurrences(of: "PrayerBar", with: appName)
+}
+
+private func translated(_ turkish: String) -> String {
     if currentLanguage == 1 { return turkish }
     if let text = PBCore.windowsText(turkish, language: currentLanguage) {
         // Windows labels often end in a colon; Mac ones do not.

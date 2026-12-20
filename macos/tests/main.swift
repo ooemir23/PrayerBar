@@ -223,6 +223,12 @@ for language in 1...12 {
 }
 currentLanguage = 1
 
+currentLanguage = 1
+check(L("PrayerBar bildirimleri çalışıyor.") == "EzanBar bildirimleri çalışıyor.", "Turkish name")
+currentLanguage = 2
+check(L("PrayerBar bildirimleri çalışıyor.") == "AzanBar notifications are working.", "name elsewhere")
+currentLanguage = 1
+
 // Print a sample day so it can be compared with a published timetable.
 let cal = istanbul.calendar
 print("İstanbul 2026-12-20:", today.map { String(format: "%02d:%02d", cal.component(.hour, from: $0.date), cal.component(.minute, from: $0.date)) }.joined(separator: " "))
