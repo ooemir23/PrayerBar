@@ -2,6 +2,8 @@
 
 Before changing location detection, city search, timezone handling, or related privacy disclosures, read `docs/LOCATION_DETECTION_HANDOFF.md`. Preserve the manual-location override and keep built-in city search usable offline.
 
+Before Mac App Store work, read `docs/MAC_STORE_HANDOFF.md`.
+
 ## Microsoft Store & GitHub parity (mandatory)
 
 - Start every session by syncing with GitHub (`git pull --ff-only origin main`) so every device and AI assistant works from the exact same baseline.
