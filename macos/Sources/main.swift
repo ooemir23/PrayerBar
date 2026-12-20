@@ -65,6 +65,22 @@ func snapshot(to directory: String) {
     }
     try! NSBitmapImageRep(data: sheet.tiffRepresentation!)!.representation(using: .png, properties: [:])!
         .write(to: URL(fileURLWithPath: "\(directory)/menubar.png"))
+    // The menu bar item itself, large enough to be scaled into a store screenshot.
+    model.displayStyle = plainStyle
+    model.showLogo = true
+    model.showSeconds = false
+    let item = model.menuImage(red: false)
+    let itemRep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(item.size.width * 8),
+                                   pixelsHigh: Int(item.size.height * 8), bitsPerSample: 8, samplesPerPixel: 4,
+                                   hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
+                                   bytesPerRow: 0, bitsPerPixel: 0)!
+    itemRep.size = item.size
+    NSGraphicsContext.saveGraphicsState()
+    NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: itemRep)
+    item.draw(in: NSRect(origin: .zero, size: item.size))
+    NSGraphicsContext.restoreGraphicsState()
+    try! itemRep.representation(using: .png, properties: [:])!
+        .write(to: URL(fileURLWithPath: "\(directory)/item.png"))
     let big = NSHostingView(rootView: BigReminderView(
         content: ReminderContent(prayer: Prayer(index: 2, date: Date().addingTimeInterval(899)),
                                  timeText: "13:07", place: "İstanbul", window: 900),

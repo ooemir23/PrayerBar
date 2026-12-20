@@ -61,6 +61,39 @@ func shot(_ file: String, title: (String, String), subtitle: (String, String), b
         .write(to: URL(fileURLWithPath: "\(output)/\(file).png"))
 }
 
+/// A light Mac menu bar with the app's own item, highlighted as it is while its panel is open.
+func menuBar(y: CGFloat) {
+    let bar = NSRect(x: 0, y: y, width: width, height: 104)
+    NSColor(white: 0.96, alpha: 1).setFill()
+    bar.fill()
+    func draw(_ image: NSImage, x: CGFloat, height h: CGFloat) -> CGFloat {
+        let w = image.size.width / image.size.height * h
+        image.draw(in: NSRect(x: x, y: bar.midY - h / 2, width: w, height: h), from: .zero, operation: .sourceOver,
+                   fraction: 1, respectFlipped: true, hints: [.interpolation: NSImageInterpolation.high.rawValue])
+        return w
+    }
+    let item = NSImage(contentsOfFile: "\(source)/item.png")!
+    let itemWidth = item.size.width / item.size.height * 88
+    let itemX = width / 2 - 20
+    NSColor(white: 0, alpha: 0.1).setFill()
+    NSBezierPath(roundedRect: NSRect(x: itemX - 24, y: y + 8, width: itemWidth + 48, height: 88),
+                 xRadius: 20, yRadius: 20).fill()
+    _ = draw(item, x: itemX, height: 88)
+    var x = itemX + itemWidth + 90
+    for name in ["wifi", "battery.75percent", "magnifyingglass", "switch.2"] {
+        let symbol = NSImage(systemSymbolName: name, accessibilityDescription: nil)!
+            .withSymbolConfiguration(.init(pointSize: 48, weight: .medium)
+                .applying(.init(paletteColors: [NSColor(white: 0.12, alpha: 1)])))!
+        x += draw(symbol, x: x, height: symbol.size.height) + 56
+    }
+    let clock = DateFormatter()
+    clock.locale = Locale(identifier: turkish ? "tr_TR" : "en_US")
+    clock.dateFormat = turkish ? "d MMM EEE  HH:mm" : "EEE d MMM  HH:mm"
+    (clock.string(from: Date()) as NSString).draw(at: NSPoint(x: x, y: bar.midY - 31), withAttributes: [
+        .font: NSFont.systemFont(ofSize: 50, weight: .medium), .foregroundColor: NSColor(white: 0.12, alpha: 1),
+    ])
+}
+
 let below = NSRect(x: 120, y: 420, width: width - 240, height: height - 420 - 90)
 let half = (width - 360) / 2
 let left = NSRect(x: 120, y: below.minY, width: half, height: below.height)
@@ -68,7 +101,8 @@ let right = NSRect(x: 240 + half, y: below.minY, width: half, height: below.heig
 
 shot("1-menubar", title: ("The next prayer, always in sight", "Sıradaki vakit hep göz önünde"),
      subtitle: ("Countdown in your Mac's menu bar. No ads.", "Kalan süre Mac'inizin menü çubuğunda. Reklamsız.")) {
-    card("panel", in: below, padding: 24)
+    menuBar(y: 380)
+    card("panel", in: NSRect(x: below.minX, y: 500, width: below.width, height: height - 500 - 60), padding: 24)
 }
 shot("2-timetable", title: ("Monthly and Ramadan timetable", "Aylık ve Ramazan imsakiyesi"),
      subtitle: ("Calculated on your Mac, also offline", "Mac'inizde hesaplanır, internet olmadan da çalışır")) {
