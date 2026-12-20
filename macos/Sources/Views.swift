@@ -7,7 +7,7 @@ struct MenuLabel: View {
     var body: some View { Image(nsImage: model.menuImage(red: model.isReminding)) }
 }
 
-enum Page { case times, alerts, settings, appearance }
+enum Page { case times, alerts, settings, appearance, pro }
 
 struct PanelView: View {
     @ObservedObject var model: AppModel
@@ -17,9 +17,12 @@ struct PanelView: View {
         VStack(alignment: .leading, spacing: 12) {
             switch page {
             case .times: main
-            case .alerts: AlertsView(model: model)
-            case .settings: SettingsView(model: model, openAppearance: { page = .appearance })
-            case .appearance: AppearanceView(model: model)
+            case .alerts: AlertsView(model: model, openPro: { page = .pro })
+            case .settings:
+                SettingsView(model: model, openAppearance: { page = .appearance })
+                Button(L("PrayerBar Pro ve destek") + " ›") { page = .pro }
+            case .appearance: AppearanceView(model: model, openPro: { page = .pro })
+            case .pro: ProView(model: model)
             }
             Divider()
             HStack {
@@ -174,6 +177,7 @@ struct SettingsView: View {
 
 struct AlertsView: View {
     @ObservedObject var model: AppModel
+    var openPro: () -> Void = {}
 
     var body: some View {
         Text(L("Bildirimler")).font(.title3.bold())
@@ -227,7 +231,9 @@ struct AlertsView: View {
                 Slider(value: $model.volume, in: 0...100)
             }
             HStack {
-                Button(L("Özel ses dosyası seç…")) { model.chooseCustomSound() }
+                Button(L("Özel ses dosyası seç…") + (model.isPro ? "" : " · Pro")) {
+                    if model.isPro { model.chooseCustomSound() } else { openPro() }
+                }
                 Text(model.customSound.isEmpty ? L("seçilmedi") : URL(fileURLWithPath: model.customSound).lastPathComponent)
                     .font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
             }
@@ -253,6 +259,7 @@ struct AlertsView: View {
 
 struct AppearanceView: View {
     @ObservedObject var model: AppModel
+    var openPro: () -> Void = {}
 
     var body: some View {
         Text(L("Menü çubuğu görünümü")).font(.title3.bold())
@@ -263,13 +270,54 @@ struct AppearanceView: View {
         Toggle(L("Saniyeyi göster"), isOn: $model.showSeconds)
         Picker(L("Gösterim modu"), selection: $model.displayStyle) {
             Text(L("Sade (tek satır)")).tag(plainStyle)
-            ForEach(0..<9, id: \.self) { Text(PBCore.styleName($0, language: currentLanguage)).tag($0) }
+            ForEach(0..<9, id: \.self) {
+                Text(PBCore.styleName($0, language: currentLanguage) + (Pro.isProStyle($0) && !model.isPro ? " · Pro" : "")).tag($0)
+            }
         }
         .pickerStyle(.radioGroup)
-        if model.displayStyle == 8 {
+        if Pro.isProStyle(model.displayStyle) && !model.isPro {
+            Button(L("Bu mod Pro'da") + " ›", action: openPro)
+        }
+        if model.displayStyle == 8 && model.isPro {
             TextField("{kisa}→{kalan_kisa}", text: $model.customTemplate).textFieldStyle(.roundedBorder)
             Text("{vakit} {vakit_e} {kisa} {kalan} {kalan_kisa} {saat} {hhmm} \\n")
                 .font(.caption.monospaced()).foregroundStyle(.secondary).textSelection(.enabled)
         }
+    }
+}
+
+struct ProView: View {
+    @ObservedObject var model: AppModel
+
+    var body: some View {
+        Text(L("PrayerBar Pro")).font(.title3.bold())
+        if model.isPro {
+            Label(L("Pro etkin. Teşekkürler!"), systemImage: "checkmark.seal.fill").foregroundStyle(accent)
+        } else {
+            VStack(alignment: .leading, spacing: 4) {
+                Label(L("Kendi ses dosyanız"), systemImage: "music.note")
+                Label(L("Ek menü çubuğu modları"), systemImage: "menubar.rectangle")
+                Label(L("İmsakiyeyi CSV ve HTML olarak dışa aktarma"), systemImage: "square.and.arrow.up")
+            }
+            if let pro = model.proProduct {
+                Button(L("Satın al (tek sefer)") + " · " + pro.displayPrice) { Task { await model.buy(pro) } }
+                    .buttonStyle(.borderedProminent)
+            } else {
+                Text(L("Mağazaya şu an ulaşılamıyor.")).font(.caption).foregroundStyle(.secondary)
+            }
+            Button(L("Satın alımları geri yükle")) { Task { await model.restorePurchases() } }
+        }
+        if !model.tipProducts.isEmpty {
+            Divider()
+            Text(L("Geliştiriciye destek")).font(.headline)
+            Text(L("İsteğe bağlıdır ve hiçbir özellik açmaz.")).font(.caption).foregroundStyle(.secondary)
+            HStack {
+                ForEach(model.tipProducts, id: \.id) { tip in
+                    Button(tip.displayPrice) { Task { await model.buy(tip) } }
+                }
+            }
+        }
+        if !model.shopMessage.isEmpty { Text(model.shopMessage).font(.caption) }
+        Link(L("Gizlilik politikası"), destination: URL(string: "https://prayerbar.ooemir.com/privacy")!).font(.caption)
     }
 }

@@ -22,7 +22,7 @@ struct PrayerBarApp: App {
 func snapshot(to directory: String) {
     AppModel.persists = false
     NSApplication.shared.appearance = NSAppearance(named: .aqua)
-    for (name, page) in [("panel", Page.times), ("alerts", .alerts), ("settings", .settings), ("appearance", .appearance)] {
+    for (name, page) in [("panel", Page.times), ("alerts", .alerts), ("settings", .settings), ("appearance", .appearance), ("pro", .pro)] {
         let host = NSHostingView(rootView: PanelView(model: AppModel(), page: page))
         host.frame = NSRect(origin: .zero, size: host.fittingSize)
         let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
@@ -48,6 +48,7 @@ func snapshot(to directory: String) {
     }
     // Every menu bar style with the logo, plain and reminding, on one sheet.
     let model = AppModel()
+    model.isPro = true
     let sheet = NSImage(size: NSSize(width: 420, height: 300), flipped: true) { rect in
         NSColor(white: 0.93, alpha: 1).setFill()
         rect.fill()

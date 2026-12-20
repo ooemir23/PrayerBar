@@ -15,11 +15,11 @@ done
 clang++ "${FLAGS[@]}" -include macos/compat/windows.h -fobjc-arc -c macos/Sources/Bridge.mm -o "$OUT/obj/bridge.o"
 
 SWIFT=(-target "$TARGET" -swift-version 5 -O -import-objc-header macos/Sources/Bridge.h)
-swiftc "${SWIFT[@]}" macos/Sources/{Model,Alerts,Daily,System,Tones,BigReminder,Imsakiye,ImsakiyeView,ReligiousDays,Localization,MenuBar,Views}.swift macos/Sources/main.swift \
+swiftc "${SWIFT[@]}" macos/Sources/{Model,Alerts,Daily,System,Tones,BigReminder,Imsakiye,ImsakiyeView,ReligiousDays,Localization,MenuBar,Store,Views}.swift macos/Sources/main.swift \
     "$OUT"/obj/*.o -lc++ -o "$APP/Contents/MacOS/PrayerBar"
 
 # The test file is its own main.swift.
-swiftc "${SWIFT[@]}" macos/Sources/{Model,Alerts,Daily,System,Tones,BigReminder,Imsakiye,ImsakiyeView,ReligiousDays,Localization,MenuBar}.swift macos/tests/main.swift "$OUT"/obj/*.o -lc++ -o "$OUT/tests"
+swiftc "${SWIFT[@]}" macos/Sources/{Model,Alerts,Daily,System,Tones,BigReminder,Imsakiye,ImsakiyeView,ReligiousDays,Localization,MenuBar,Store}.swift macos/tests/main.swift "$OUT"/obj/*.o -lc++ -o "$OUT/tests"
 "$OUT/tests"
 
 cp macos/Info.plist "$APP/Contents/"
@@ -29,6 +29,8 @@ for pair in en:AzanBar tr:EzanBar; do
     mkdir -p "$APP/Contents/Resources/${pair%:*}.lproj"
     printf 'CFBundleName = "%s";\nCFBundleDisplayName = "%s";\n' "${pair#*:}" "${pair#*:}" > "$APP/Contents/Resources/${pair%:*}.lproj/InfoPlist.strings"
 done
+# The permission prompt, in the system's language.
+printf 'NSLocationUsageDescription = "Namaz vakitlerini bulunduğunuz yere göre hesaplamak için.";\nNSLocationWhenInUseUsageDescription = "Namaz vakitlerini bulunduğunuz yere göre hesaplamak için.";\n' >> "$APP/Contents/Resources/tr.lproj/InfoPlist.strings"
 cp macos/PrivacyInfo.xcprivacy "$APP/Contents/Resources/"
 ICONS="$OUT/AppIcon.iconset"
 mkdir -p "$ICONS"

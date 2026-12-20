@@ -1,5 +1,6 @@
 import AppKit
 import AVFoundation
+import StoreKit
 import CoreLocation
 import ServiceManagement
 import UniformTypeIdentifiers
@@ -147,7 +148,7 @@ final class AppModel: NSObject, ObservableObject, CLLocationManagerDelegate, UNU
 
     func menuImage(red: Bool) -> NSImage {
         let s = schedule
-        let display = s.menuDisplay(style: displayStyle, template: customTemplate, seconds: showSeconds,
+        let display = s.menuDisplay(style: Pro.style(displayStyle, pro: isPro), template: customTemplate, seconds: showSeconds,
                                     ramadan: ramadanMode, at: now)
         let prayer = s.state(at: now).next.index
         let key = "\(display.line1)|\(display.line2)|\(display.showPhaseIcon)|\(display.showDot)|\(prayer)|\(showLogo)|\(red)"
@@ -171,6 +172,9 @@ final class AppModel: NSObject, ObservableObject, CLLocationManagerDelegate, UNU
     @Published var hotkey = false { didSet { save(hotkey, "hotkey"); applyHotkey() } }
     @Published var hotkeyFailed = false
     private let globalKey = Hotkey()
+    @Published var isPro = false
+    @Published var products: [Product] = []
+    @Published var shopMessage = ""
     @Published var customSound = "" { didSet { save(customSound, "customSound") } }
     @Published var launchAtLogin = SMAppService.mainApp.status == .enabled
 
@@ -258,6 +262,7 @@ final class AppModel: NSObject, ObservableObject, CLLocationManagerDelegate, UNU
     private func save(_ value: Any?, _ key: String) { if AppModel.persists { defaults.set(value, forKey: key) } }
 
     func start() {
+        startShop()
         // Keeps App Nap from delaying prayer time alerts.
         activity = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep,
                                                          reason: "Prayer time alerts")
@@ -354,7 +359,7 @@ final class AppModel: NSObject, ObservableObject, CLLocationManagerDelegate, UNU
         case "none": return
         case "chime": player = try? AVAudioPlayer(data: Tones.gentleChime())
         case "bell": player = try? AVAudioPlayer(data: Tones.warmBell())
-        case "custom": player = try? AVAudioPlayer(contentsOf: URL(fileURLWithPath: customSound))
+        case "custom" where isPro: player = try? AVAudioPlayer(contentsOf: URL(fileURLWithPath: customSound))
         default:
             player = Bundle.main.url(forResource: name, withExtension: "mp3").flatMap { try? AVAudioPlayer(contentsOf: $0) }
         }

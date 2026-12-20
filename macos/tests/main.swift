@@ -173,7 +173,7 @@ check(resolveLanguage(0, preferred: ["tr-TR", "en-US"]) == 1, "system Turkish")
 check(resolveLanguage(0, preferred: ["ja-JP", "de-DE"]) == 4, "first supported")
 check(resolveLanguage(0, preferred: ["ja-JP"]) == 2, "English fallback")
 check(resolveLanguage(12, preferred: ["tr"]) == 12, "manual choice")
-let sources = ["Views", "ImsakiyeView", "BigReminder", "Model", "Daily", "Imsakiye", "ReligiousDays"]
+let sources = ["Views", "ImsakiyeView", "BigReminder", "Model", "Daily", "Imsakiye", "ReligiousDays", "Store"]
     .map { try! String(contentsOfFile: "macos/Sources/\($0).swift", encoding: .utf8) }.joined()
 let keys = try! NSRegularExpression(pattern: #"\bL\("((?:[^"\\]|\\.)*)"\)"#)
     .matches(in: sources, range: NSRange(sources.startIndex..., in: sources))
@@ -228,6 +228,9 @@ check(L("PrayerBar bildirimleri çalışıyor.") == "EzanBar bildirimleri çalı
 currentLanguage = 2
 check(L("PrayerBar bildirimleri çalışıyor.") == "AzanBar notifications are working.", "name elsewhere")
 currentLanguage = 1
+
+check(Pro.style(3, pro: false) == 3 && Pro.style(plainStyle, pro: false) == plainStyle, "free styles")
+check(Pro.style(4, pro: false) == plainStyle && Pro.style(8, pro: true) == 8, "pro styles")
 
 // Print a sample day so it can be compared with a published timetable.
 let cal = istanbul.calendar

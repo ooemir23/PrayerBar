@@ -23,6 +23,7 @@ struct ImsakiyeView: View {
             toolbar(table)
             hero(table)
             if !error.isEmpty { Text(error).foregroundStyle(.orange) }
+            if !model.shopMessage.isEmpty { Text(model.shopMessage).font(.caption) }
             if tab == .days { daysList } else { timetable(table) }
         }
         .padding(16)
@@ -54,8 +55,14 @@ struct ImsakiyeView: View {
             if tab == .days { stepper($yearOffset, L("Güncel")) }
             if tab != .days {
                 Menu {
-                    Button("CSV") { save(table.csv(), table.fileName, .commaSeparatedText) }
-                    Button("HTML") { save(table.html(), table.fileName, .html) }
+                    if model.isPro {
+                        Button("CSV") { save(table.csv(), table.fileName, .commaSeparatedText) }
+                        Button("HTML") { save(table.html(), table.fileName, .html) }
+                    } else if let pro = model.proProduct {
+                        Button(L("Dışa aktarma Pro'da") + " · " + pro.displayPrice) { Task { await model.buy(pro) } }
+                    } else {
+                        Text(L("Dışa aktarma Pro'da"))
+                    }
                 } label: {
                     Image(systemName: "square.and.arrow.up")
                 }
