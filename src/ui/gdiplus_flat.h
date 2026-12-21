@@ -88,7 +88,24 @@ int __stdcall GdipFillEllipse(void* graphics, void* brush, float x, float y, flo
 int __stdcall GdipDrawEllipse(void* graphics, void* pen, float x, float y, float width, float height);
 int __stdcall GdipDrawArc(void* graphics, void* pen, float x, float y, float width, float height, float startAngle, float sweepAngle);
 int __stdcall GdipDrawLine(void* graphics, void* pen, float x1, float y1, float x2, float y2);
+int __stdcall GdipSetPenStartCap(void* pen, int startCap);
+int __stdcall GdipSetPenEndCap(void* pen, int endCap);
+int __stdcall GdipAddPathEllipse(void* path, float x, float y, float width, float height);
+int __stdcall GdipCreatePathGradientFromPath(void* path, void** polyGradient);
+int __stdcall GdipSetPathGradientCenterColor(void* brush, uint32_t color);
+int __stdcall GdipSetPathGradientSurroundColorsWithCount(void* brush, const uint32_t* color, int* count);
+int __stdcall GdipTranslateWorldTransform(void* graphics, float dx, float dy, int order);
+int __stdcall GdipRotateWorldTransform(void* graphics, float angle, int order);
+int __stdcall GdipResetWorldTransform(void* graphics);
+int __stdcall GdipSetInterpolationMode(void* graphics, int interpolationMode);
+int __stdcall GdipDrawImageRectI(void* graphics, void* image, int x, int y, int width, int height);
+int __stdcall GdipFillRectangle(void* graphics, void* brush, float x, float y, float width, float height);
 }
+
+constexpr int kLineCapRound = 2;
+constexpr int kMatrixOrderPrepend = 0;
+constexpr int kInterpolationModeHighQualityBilinear = 6;
+constexpr int kPixelFormat32bppRGB = 0x00022009;
 
 inline ULONG_PTR& TokenStorage() {
     static ULONG_PTR token = 0;

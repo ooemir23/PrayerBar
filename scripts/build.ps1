@@ -65,6 +65,8 @@ $appSourcesRel = @(
     "src\ui\flyout_window.cpp",
     "src\ui\imsakiye_window.cpp",
     "src\ui\pro_window.cpp",
+    "src\ui\whats_new_window.cpp",
+    "src\ui\big_reminder.cpp",
     "src\ui\settings_window.cpp",
     "src\ui\app_host.cpp",
     "src\main.cpp"

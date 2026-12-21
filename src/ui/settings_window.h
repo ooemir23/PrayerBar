@@ -50,6 +50,7 @@ public:
     void RefreshPreviewAndMemory();
     void RefreshLicenseStatus();
     void SyncNotificationControls();
+    void SetPreviewBigReminderCallback(std::function<void()> cb) { onPreviewBigReminder_ = std::move(cb); }
     void ApplyDetectedLocation(const DetectedLocationResult& location);
     void RepaintAll() { if (hwnd_) RedrawWindow(hwnd_, nullptr, nullptr, RDW_INVALIDATE | RDW_ALLCHILDREN); }
 
@@ -102,6 +103,7 @@ private:
     std::function<void(bool)> onRequestUpgrade_;
     std::function<bool()> isHotkeyOk_;
     std::function<void()> onLicenseChanged_;
+    std::function<void()> onPreviewBigReminder_;
     bool capturingHotkey_ = false;
 
     HWND hwnd_ = nullptr;
@@ -198,6 +200,7 @@ private:
     HWND volumeSlider_ = nullptr;
     HWND volumeLabel_ = nullptr;
     HWND quietFullscreenChk_ = nullptr;
+    HWND bigReminderChk_ = nullptr;
     HWND kerahatChk_ = nullptr;
     HWND ramadanChk_ = nullptr;
     HWND fridayChk_ = nullptr;

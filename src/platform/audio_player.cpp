@@ -180,6 +180,7 @@ std::wstring AudioPlayer::ResolveBundledSoundPath(NotificationSoundKind kind) {
     std::wstring fileName;
     if (kind == NotificationSoundKind::AdhanShort) fileName = L"adhan_short.mp3";
     else if (kind == NotificationSoundKind::AdhanMakkah) fileName = L"adhan_makkah.mp3";
+    else if (kind == NotificationSoundKind::AdhanMalaysia) fileName = L"adhan_malaysia.mp3";
     else return {};
 
     std::error_code ec;
@@ -199,9 +200,11 @@ std::wstring AudioPlayer::ResolveBundledSoundPath(NotificationSoundKind kind) {
 bool AudioPlayer::SmokeTestBundledAudioPaths() {
     std::wstring p1 = ResolveBundledSoundPath(NotificationSoundKind::AdhanShort);
     std::wstring p2 = ResolveBundledSoundPath(NotificationSoundKind::AdhanMakkah);
+    std::wstring p3 = ResolveBundledSoundPath(NotificationSoundKind::AdhanMalaysia);
     std::error_code ec;
     return !p1.empty() && std::filesystem::exists(p1, ec) && std::filesystem::file_size(p1, ec) > 10000 &&
-           !p2.empty() && std::filesystem::exists(p2, ec) && std::filesystem::file_size(p2, ec) > 10000;
+           !p2.empty() && std::filesystem::exists(p2, ec) && std::filesystem::file_size(p2, ec) > 10000 &&
+           !p3.empty() && std::filesystem::exists(p3, ec) && std::filesystem::file_size(p3, ec) > 10000;
 }
 
 bool AudioPlayer::IsPlaying() {

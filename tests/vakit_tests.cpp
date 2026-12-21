@@ -9,6 +9,7 @@
 #include "../src/core/settings_store.h"
 #include "../src/core/utf_util.h"
 #include "../src/core/prayer_tracking.h"
+#include "../src/core/support_prompt.h"
 
 #include <cassert>
 #include <cstdio>
@@ -221,7 +222,12 @@ int TestMidnightRolloverAndQiblaAndCatalog() {
         s.asrMethod = AsrJuristicMethod::Hanafi;
         s.entrySound = NotificationSoundKind::AdhanMakkah;
         s.preNotifySound = NotificationSoundKind::WarmBell;
+        s.fajrSound = static_cast<int>(NotificationSoundKind::AdhanMalaysia);
         s.soundVolumePercent = 65;
+        s.bigReminder = true;
+        s.lastSeenVersion = L"2.4.8.0";
+        s.supportPromptLastDay = 20800;
+        s.supportPromptDisabled = true;
         s.cityId = L"custom";
         s.latitude = 80.0;
         s.longitude = -179.0;
@@ -238,7 +244,49 @@ int TestMidnightRolloverAndQiblaAndCatalog() {
         CHECK(loaded.asrMethod == AsrJuristicMethod::Hanafi);
         CHECK(loaded.entrySound == NotificationSoundKind::AdhanMakkah);
         CHECK(loaded.preNotifySound == NotificationSoundKind::WarmBell);
+        CHECK(loaded.fajrSound == static_cast<int>(NotificationSoundKind::AdhanMalaysia));
         CHECK(loaded.soundVolumePercent == 65);
+        CHECK(loaded.bigReminder);
+        CHECK(loaded.lastSeenVersion == L"2.4.8.0");
+        CHECK(loaded.supportPromptLastDay == 20800);
+        CHECK(loaded.supportPromptDisabled);
+        CHECK(!AppSettings{}.bigReminder);  // full-screen reminder stays opt-in
+
+        // Support reminder: Free only, after the first week, every 15 days, away from prayer times.
+        {
+            AppSettings sp;
+            const int64_t first = 20000;
+            const int64_t away = 3 * 3600;
+            CHECK(ShouldShowSupportPrompt(sp, LicenseTier::Free, first + 7, first, 14, away, away));
+            CHECK(!ShouldShowSupportPrompt(sp, LicenseTier::Free, first + 6, first, 14, away, away));
+            CHECK(!ShouldShowSupportPrompt(sp, LicenseTier::Trial, first + 30, first, 14, away, away));
+            CHECK(!ShouldShowSupportPrompt(sp, LicenseTier::ProAnnual, first + 30, first, 14, away, away));
+            CHECK(!ShouldShowSupportPrompt(sp, LicenseTier::ProLifetime, first + 30, first, 14, away, away));
+            CHECK(!ShouldShowSupportPrompt(sp, LicenseTier::Free, first + 30, first, 9, away, away));
+            CHECK(!ShouldShowSupportPrompt(sp, LicenseTier::Free, first + 30, first, 21, away, away));
+            CHECK(!ShouldShowSupportPrompt(sp, LicenseTier::Free, first + 30, first, 14, 10 * 60, away));
+            CHECK(!ShouldShowSupportPrompt(sp, LicenseTier::Free, first + 30, first, 14, away, 5 * 60));
+            CHECK(!ShouldShowSupportPrompt(sp, LicenseTier::Free, first + 30, -1, 14, away, away));
+            sp.supportPromptLastDay = static_cast<int>(first + 30);
+            CHECK(!ShouldShowSupportPrompt(sp, LicenseTier::Free, first + 44, first, 14, away, away));
+            CHECK(ShouldShowSupportPrompt(sp, LicenseTier::Free, first + 45, first, 14, away, away));
+            sp.supportPromptDisabled = true;
+            CHECK(!ShouldShowSupportPrompt(sp, LicenseTier::Free, first + 90, first, 14, away, away));
+
+            CHECK(ShouldShowWhatsNew(L"", L"2.4.8.0", true));         // upgrade from a version without the field
+            CHECK(ShouldShowWhatsNew(L"2.4.7.0", L"2.4.8.0", true));
+            CHECK(!ShouldShowWhatsNew(L"2.4.8.0", L"2.4.8.0", true));  // only once
+            CHECK(!ShouldShowWhatsNew(L"", L"2.4.8.0", false));        // fresh install
+
+            AppSettings stale;  // what an open settings window still holds
+            AppSettings live;
+            live.supportPromptLastDay = 20500;
+            live.lastSeenVersion = L"2.4.8.0";
+            live.reviewPrompted = true;
+            CHECK(KeepAppManagedFields(stale, live));
+            CHECK(stale.supportPromptLastDay == 20500 && stale.lastSeenVersion == L"2.4.8.0" && stale.reviewPrompted);
+            CHECK(!KeepAppManagedFields(stale, live));
+        }
         CHECK(loaded.latitude == 80.0);
         CHECK(loaded.longitude == -179.0);
         CHECK(!loaded.autoDetectLocation);
@@ -281,6 +329,18 @@ int TestMidnightRolloverAndQiblaAndCatalog() {
     CHECK(adelaide[0].timeZoneId == L"Cen. Australia Standard Time");
     CHECK(std::abs(GetTimeZoneOffsetHours({2026, 1, 1}, adelaide[0].timeZoneId) - 10.5) < 0.1);
     CHECK(std::abs(GetTimeZoneOffsetHours({2026, 7, 1}, adelaide[0].timeZoneId) - 9.5) < 0.1);
+
+    auto kk = SearchCities(L"sabah", 20);
+    CHECK(!kk.empty() && kk[0].countryCode == L"MY");
+    auto penang = SearchCities(L"penang", 20);
+    CHECK(!penang.empty() && penang[0].id == L"georgetown");
+    auto nearKk = FindNearestCity(5.98, 116.07, 30.0);
+    CHECK(nearKk.has_value() && nearKk->id == L"kotakinabalu");
+    CHECK(GetRecommendedMethodForCountry(nearKk->countryCode) == CalculationMethod::MalaysiaJAKIM);
+    auto bsb = SearchCities(L"brunei", 20);
+    CHECK(!bsb.empty() && bsb[0].countryCode == L"BN");
+    CHECK(GetRecommendedMethodForCountry(bsb[0].countryCode) == CalculationMethod::MalaysiaJAKIM);
+    CHECK(ResolveCountryCodeFromName(L"Brunei") == L"BN");
 
     auto nearIst = FindNearestCity(41.009, 28.979, 30.0);
     CHECK(nearIst.has_value() && nearIst->id == L"istanbul");

@@ -98,6 +98,7 @@ let macTexts: [String: [String]] = [
     "Sıcak çan": ["Warm bell", "جرس دافئ", "Warme Glocke", "Cloche chaude", "Lonceng hangat", "گرم گھنٹی", "উষ্ণ ঘণ্টা", "Loceng hangat", "ناقوس گرم", "Тёплый колокол", "Campana cálida"],
     "Kısa ezan": ["Short adhan", "أذان قصير", "Kurzer Adhan", "Adhan court", "Azan pendek", "مختصر اذان", "সংক্ষিপ্ত আযান", "Azan pendek", "اذان کوتاه", "Короткий азан", "Adhan corto"],
     "Mekke ezanı": ["Makkah adhan", "أذان مكة", "Adhan aus Mekka", "Adhan de La Mecque", "Azan Makkah", "مکہ کی اذان", "মক্কার আযান", "Azan Makkah", "اذان مکه", "Азан Мекки", "Adhan de La Meca"],
+    "Malezya ezanı": ["Malaysian azan", "أذان ماليزي", "Malaysischer Adhan", "Adhan malaisien", "Azan Malaysia", "ملائیشیا کی اذان", "মালয়েশিয়ার আযান", "Azan Malaysia", "اذان مالزی", "Малайзийский азан", "Adhan de Malasia"],
     "Özel dosya": ["Custom file", "ملف مخصص", "Eigene Datei", "Fichier perso", "Berkas sendiri", "اپنی فائل", "নিজস্ব ফাইল", "Fail sendiri", "فایل دلخواه", "Свой файл", "Archivo propio"],
     "Özel ses dosyası seç…": ["Choose sound file…", "اختر ملف صوت…", "Tondatei wählen…", "Choisir un son…", "Pilih berkas suara…", "آواز کی فائل چنیں…", "শব্দ ফাইল বাছুন…", "Pilih fail bunyi…", "انتخاب فایل صوتی…", "Выбрать аудиофайл…", "Elegir archivo de sonido…"],
     "seçilmedi": ["none selected", "لم يُحدَّد", "keine", "aucun", "belum dipilih", "منتخب نہیں", "বাছা হয়নি", "tiada dipilih", "انتخاب نشده", "не выбран", "ninguno"],

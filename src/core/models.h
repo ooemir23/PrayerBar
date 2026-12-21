@@ -157,7 +157,8 @@ enum class NotificationSoundKind : int {
     WarmBell = 2,
     AdhanShort = 3,
     AdhanMakkah = 4,
-    CustomFile = 5
+    CustomFile = 5,
+    AdhanMalaysia = 6   // Saved as a number: add new kinds at the end and raise the clamps in settings_store.cpp.
 };
 
 enum class TaskbarDockPosition : int {
@@ -338,6 +339,10 @@ struct AppSettings {
     int hotkeyMods = 0x0009;     // RegisterHotKey MOD_* flags (default Win+Alt)
     int hotkeyVk = 'P';          // virtual-key code
     int lastTzHash = 0;          // hash of the last seen Windows time zone key; 0 = not recorded yet
+    bool bigReminder = false;    // full-screen overlay at pre-prayer reminders
+    std::wstring lastSeenVersion;  // version whose "What's new" screen was handled; empty = not recorded yet
+    int supportPromptLastDay = 0;  // local epoch day of the last support reminder; 0 = never shown
+    bool supportPromptDisabled = false;  // user chose "I already supported"
 
     PrayerAlertSchedule alerts{};
 

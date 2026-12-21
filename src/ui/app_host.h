@@ -4,12 +4,14 @@
 #include "../core/models.h"
 #include "../core/schedule_service.h"
 #include "../core/settings_store.h"
+#include "big_reminder.h"
 #include "flyout_window.h"
 #include "imsakiye_window.h"
 #include "pro_window.h"
 #include "settings_window.h"
 #include "taskbar_band.h"
 #include "tray_icon.h"
+#include "whats_new_window.h"
 
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
@@ -34,12 +36,15 @@ public:
     static constexpr UINT kMsgShowSettings = WM_APP + 105;  // wParam = tab index
     static constexpr UINT kMsgAutoLocationDetected = WM_APP + 106;
     static constexpr UINT kMsgStoreUpdateReady = WM_APP + 107;
+    static constexpr UINT kMsgShowWhatsNew = WM_APP + 108;
+    static constexpr UINT kMsgSupportAction = WM_APP + 109;  // wParam = kSupportAction*
 
     AppHost(SettingsStore& settingsStore, ScheduleService& scheduleService);
     ~AppHost();
 
     int Run();
     bool WantsRelaunchAfterUpdate() const { return relaunchAfterUpdate_; }
+    void RequestWhatsNewOnStart() { forceWhatsNew_ = true; }
 
 private:
     static LRESULT CALLBACK HostWndProcStatic(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
@@ -59,6 +64,11 @@ private:
     bool CheckTimeZoneChange();
     void ApplyHotkey();
     void OnSettingsChanged();
+    void ReloadSettingsFromStore();
+    void MaybeShowSupportPrompt(const LocalDateTime& now, const PrayerCountdownState& state);
+    void ShowWhatsNewNow();
+    void ShowBigReminder(PrayerKind kind, const LocalDateTime& entry, int totalSeconds);
+    void PreviewBigReminder();
 
     SettingsStore& settingsStore_;
     ScheduleService& scheduleService_;
@@ -73,6 +83,10 @@ private:
     std::unique_ptr<ImsakiyeWindow> imsakiyeWindow_;
     std::unique_ptr<ProWindow> proWindow_;
     std::unique_ptr<SettingsWindow> settingsWindow_;
+    std::unique_ptr<WhatsNewWindow> whatsNewWindow_;
+    std::unique_ptr<BigReminderOverlay> bigReminder_;
+    bool hadSettingsFile_ = false;
+    bool forceWhatsNew_ = false;
     std::set<std::wstring> sentNotifications_;
     bool hotkeyOk_ = true;          // false when RegisterHotKey failed (combination taken)
     int pendingBalloonAction_ = 0;  // what a click on the current tray balloon does (see kBalloon*)

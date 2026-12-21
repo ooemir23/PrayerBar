@@ -169,6 +169,17 @@ Windows 10/11 görev çubuğunda her an görebileceğiniz modern namaz vakitleri
 
 ---
 
+## What's New in v2.4.8.0
+
+- **Full-screen prayer reminder:** Turn on "Open a full screen at reminders" and the reminder before each prayer covers the screen with a soft blur, a countdown ring in the prayer's color and the prayer time. Click, press Esc or wait a minute to close it, and the sound stops with it. It is off by default and free for everyone. Use the "Try" button to see it.
+- **What's new screen:** After an update, PrayerBar shows what changed the first time it opens. The screen also has a feedback button.
+- **Buy me a date:** You can support PrayerBar's development with a date (hurma) instead of a coffee. A gentle reminder appears about twice a month; it never shows to Pro users, and "I already supported" turns it off for good.
+- **Malaysian azan:** A new built-in sound, "Malaysian Azan (KLCC Mosque, Kuala Lumpur)". It is free for everyone and can be chosen for the on-time sound, the Fajr sound or the reminder.
+- **More cities in Malaysia and Brunei:** Putrajaya, Shah Alam, Johor Bahru, George Town (Penang), Ipoh, Melaka, Seremban, Kuantan, Kota Bharu, Kuala Terengganu, Alor Setar, Kangar, Kota Kinabalu, Sandakan, Kuching, Miri and Bandar Seri Begawan are now in the offline city list. You can search by city or state (for example "Penang", "Sabah", "Sarawak"), and the Malaysia JAKIM method is chosen for them automatically.
+- **Redesigned Imsakiye:** The monthly schedule and holy days have a new layout. The list scrolls to today, and next year's holy days appear once this year's have passed.
+- **Starts with Windows by default:** PrayerBar now opens when you sign in on new installs. You can turn this off in Settings.
+- **Shorter taskbar label:** The taskbar shows "İkindiye" instead of "İkindiye kalan".
+
 ## What's New in v2.4.7.0
 
 - **Worldwide Automatic Location Detection:** Uses Windows Location with reverse geocoding, multi-provider HTTPS IP fallback, universal timezone mapping, startup retry backoff, and automatic timezone-change updates.

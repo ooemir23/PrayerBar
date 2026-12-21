@@ -180,6 +180,50 @@ private:
     std::function<void()> cb_;
 };
 
+class ToastArgsActivatedHandler final : public ActivatedHandlerIface {
+public:
+    explicit ToastArgsActivatedHandler(std::function<void(const std::wstring&)> cb) : cb_(std::move(cb)) {}
+
+    HRESULT STDMETHODCALLTYPE QueryInterface(REFIID riid, void** ppv) override {
+        if (!ppv) return E_POINTER;
+        if (riid == IID_IUnknown || riid == __uuidof(ActivatedHandlerIface) || riid == kIidAgileObject) {
+            *ppv = static_cast<ActivatedHandlerIface*>(this);
+            AddRef();
+            return S_OK;
+        }
+        *ppv = nullptr;
+        return E_NOINTERFACE;
+    }
+    ULONG STDMETHODCALLTYPE AddRef() override { return static_cast<ULONG>(++refCount_); }
+    ULONG STDMETHODCALLTYPE Release() override {
+        ULONG r = static_cast<ULONG>(--refCount_);
+        if (r == 0) delete this;
+        return r;
+    }
+    HRESULT STDMETHODCALLTYPE Invoke(notif::IToastNotification*, IInspectable* args) override {
+        std::wstring argument;
+        if (args) {
+            Com<notif::IToastActivatedEventArgs> ea;
+            if (SUCCEEDED(args->QueryInterface(__uuidof(notif::IToastActivatedEventArgs),
+                                               reinterpret_cast<void**>(ea.Put())))) {
+                HSTRING h = nullptr;
+                if (SUCCEEDED(ea.p->get_Arguments(&h)) && h) {
+                    UINT32 len = 0;
+                    const wchar_t* raw = WindowsGetStringRawBuffer(h, &len);
+                    if (raw) argument.assign(raw, len);
+                    WindowsDeleteString(h);
+                }
+            }
+        }
+        if (cb_) cb_(argument);
+        return S_OK;
+    }
+
+private:
+    std::atomic<long> refCount_{1};
+    std::function<void(const std::wstring&)> cb_;
+};
+
 struct ActiveToastRef {
     notif::IToastNotification* toast = nullptr;
     EventRegistrationToken actTok{};
@@ -187,22 +231,64 @@ struct ActiveToastRef {
 };
 
 std::mutex g_toastMu;
-ActiveToastRef g_activeToast;
+ActiveToastRef g_activeToast;  // prayer alerts (stop-audio handlers)
+ActiveToastRef g_actionToast;  // toasts with custom buttons, kept apart so prayer alerts don't drop them
 
-void ReplaceActiveToast(notif::IToastNotification* newToast, EventRegistrationToken actTok, EventRegistrationToken disTok) {
+void ReplaceToastSlot(ActiveToastRef& slot, notif::IToastNotification* newToast,
+                      EventRegistrationToken actTok, EventRegistrationToken disTok) {
     std::lock_guard<std::mutex> lk(g_toastMu);
-    if (g_activeToast.toast) {
-        g_activeToast.toast->remove_Activated(g_activeToast.actTok);
-        g_activeToast.toast->remove_Dismissed(g_activeToast.disTok);
-        g_activeToast.toast->Release();
-        g_activeToast = {};
+    if (slot.toast) {
+        slot.toast->remove_Activated(slot.actTok);
+        if (slot.disTok.value) slot.toast->remove_Dismissed(slot.disTok);
+        slot.toast->Release();
+        slot = {};
     }
     if (newToast) {
         newToast->AddRef();
-        g_activeToast.toast = newToast;
-        g_activeToast.actTok = actTok;
-        g_activeToast.disTok = disTok;
+        slot.toast = newToast;
+        slot.actTok = actTok;
+        slot.disTok = disTok;
     }
+}
+
+void ReplaceActiveToast(notif::IToastNotification* newToast, EventRegistrationToken actTok, EventRegistrationToken disTok) {
+    ReplaceToastSlot(g_activeToast, newToast, actTok, disTok);
+}
+
+// Builds a toast from XML. False if WinRT toasts are unavailable.
+bool CreateToastFromXml(const std::wstring& payload, Com<notif::IToastNotification>& toast) {
+    Com<IInspectable> docInsp;
+    HStr docClass(L"Windows.Data.Xml.Dom.XmlDocument");
+    if (FAILED(RoActivateInstance(docClass.h, docInsp.Put()))) return false;
+
+    Com<xml::IXmlDocumentIO> docIo;
+    if (FAILED(docInsp.p->QueryInterface(__uuidof(xml::IXmlDocumentIO), reinterpret_cast<void**>(docIo.Put())))) return false;
+    HStr payloadH(payload);
+    if (FAILED(docIo.p->LoadXml(payloadH.h))) return false;
+
+    Com<xml::IXmlDocument> doc;
+    if (FAILED(docInsp.p->QueryInterface(__uuidof(xml::IXmlDocument), reinterpret_cast<void**>(doc.Put())))) return false;
+
+    Com<notif::IToastNotificationFactory> factory;
+    HStr toastClass(L"Windows.UI.Notifications.ToastNotification");
+    if (FAILED(RoGetActivationFactory(toastClass.h, __uuidof(notif::IToastNotificationFactory),
+                                      reinterpret_cast<void**>(factory.Put())))) return false;
+    return SUCCEEDED(factory.p->CreateToastNotification(doc.p, toast.Put()));
+}
+
+bool ShowToastNow(notif::IToastNotification* toast) {
+    Com<notif::IToastNotificationManagerStatics> mgr;
+    HStr mgrClass(L"Windows.UI.Notifications.ToastNotificationManager");
+    if (FAILED(RoGetActivationFactory(mgrClass.h, __uuidof(notif::IToastNotificationManagerStatics),
+                                      reinterpret_cast<void**>(mgr.Put())))) return false;
+
+    Com<notif::IToastNotifier> notifier;
+    if (!IsPackagedApp() || FAILED(mgr.p->CreateToastNotifier(notifier.Put()))) {
+        if (!EnsureDesktopToastShortcut()) return false;
+        HStr appId(kDesktopAppUserModelId);
+        if (FAILED(mgr.p->CreateToastNotifierWithId(appId.h, notifier.Put()))) return false;
+    }
+    return SUCCEEDED(notifier.p->Show(toast));
 }
 
 } // namespace
@@ -235,24 +321,8 @@ bool ShowModernToast(
         actionsXml +
         std::wstring(silent ? L"<audio silent=\"true\"/>" : L"") + L"</toast>";
 
-    Com<IInspectable> docInsp;
-    HStr docClass(L"Windows.Data.Xml.Dom.XmlDocument");
-    if (FAILED(RoActivateInstance(docClass.h, docInsp.Put()))) return false;
-
-    Com<xml::IXmlDocumentIO> docIo;
-    if (FAILED(docInsp.p->QueryInterface(__uuidof(xml::IXmlDocumentIO), reinterpret_cast<void**>(docIo.Put())))) return false;
-    HStr payloadH(payload);
-    if (FAILED(docIo.p->LoadXml(payloadH.h))) return false;
-
-    Com<xml::IXmlDocument> doc;
-    if (FAILED(docInsp.p->QueryInterface(__uuidof(xml::IXmlDocument), reinterpret_cast<void**>(doc.Put())))) return false;
-
-    Com<notif::IToastNotificationFactory> factory;
-    HStr toastClass(L"Windows.UI.Notifications.ToastNotification");
-    if (FAILED(RoGetActivationFactory(toastClass.h, __uuidof(notif::IToastNotificationFactory),
-                                      reinterpret_cast<void**>(factory.Put())))) return false;
     Com<notif::IToastNotification> toast;
-    if (FAILED(factory.p->CreateToastNotification(doc.p, toast.Put()))) return false;
+    if (!CreateToastFromXml(payload, toast)) return false;
 
     EventRegistrationToken actTok{};
     EventRegistrationToken disTok{};
@@ -265,20 +335,41 @@ bool ShowModernToast(
         disHandler->Release();
     }
 
-    Com<notif::IToastNotificationManagerStatics> mgr;
-    HStr mgrClass(L"Windows.UI.Notifications.ToastNotificationManager");
-    if (FAILED(RoGetActivationFactory(mgrClass.h, __uuidof(notif::IToastNotificationManagerStatics),
-                                      reinterpret_cast<void**>(mgr.Put())))) return false;
-
-    Com<notif::IToastNotifier> notifier;
-    if (!IsPackagedApp() || FAILED(mgr.p->CreateToastNotifier(notifier.Put()))) {
-        if (!EnsureDesktopToastShortcut()) return false;
-        HStr appId(kDesktopAppUserModelId);
-        if (FAILED(mgr.p->CreateToastNotifierWithId(appId.h, notifier.Put()))) return false;
-    }
-
-    if (FAILED(notifier.p->Show(toast.p))) return false;
+    if (!ShowToastNow(toast.p)) return false;
     ReplaceActiveToast(onStopAudio ? toast.p : nullptr, actTok, disTok);
+    return true;
+}
+
+bool ShowActionToast(
+    const std::wstring& title,
+    const std::wstring& body,
+    const std::wstring& bodyArgument,
+    const std::vector<ToastButton>& buttons,
+    std::function<void(const std::wstring& argument)> onActivated) {
+
+    std::wstring actionsXml = L"<actions>";
+    for (const auto& b : buttons) {
+        actionsXml += L"<action content=\"" + XmlEscape(b.label) + L"\" arguments=\"" + XmlEscape(b.argument) +
+                      L"\" activationType=\"foreground\"/>";
+    }
+    actionsXml += L"</actions>";
+
+    std::wstring payload =
+        L"<toast launch=\"" + XmlEscape(bodyArgument) + L"\"><visual><binding template=\"ToastGeneric\"><text>" +
+        XmlEscape(title) + L"</text><text>" + XmlEscape(body) + L"</text></binding></visual>" +
+        actionsXml + L"<audio silent=\"true\"/></toast>";
+
+    Com<notif::IToastNotification> toast;
+    if (!CreateToastFromXml(payload, toast)) return false;
+
+    EventRegistrationToken actTok{};
+    if (onActivated) {
+        auto* handler = new ToastArgsActivatedHandler(std::move(onActivated));
+        toast.p->add_Activated(handler, &actTok);
+        handler->Release();
+    }
+    if (!ShowToastNow(toast.p)) return false;
+    ReplaceToastSlot(g_actionToast, toast.p, actTok, EventRegistrationToken{});
     return true;
 }
 

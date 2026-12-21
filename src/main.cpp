@@ -294,6 +294,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
     int openSettingsTab = -1;  // --settings [tab]: open settings (in the running instance if any)
     bool comLaunch = false;    // started by COM for the Widgets board: run normally, never pop the flyout
     bool restartedLaunch = false;  // relaunched after Store update or Windows Restart Manager
+    bool showWhatsNew = false;     // --whats-new: open the "What's new" screen
     if (argv) {
         for (int i = 1; i < argc; ++i) {
             if (_wcsicmp(argv[i], L"--diag-smoke") == 0) {
@@ -306,6 +307,8 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
                 langOverride = std::clamp(_wtoi(argv[++i]), 0, 12);
             } else if (_wcsicmp(argv[i], L"-RegisterProcessAsComServer") == 0) {
                 comLaunch = true;
+            } else if (_wcsicmp(argv[i], L"--whats-new") == 0) {
+                showWhatsNew = true;
             } else if (_wcsicmp(argv[i], L"--restarted") == 0) {
                 restartedLaunch = true;
             } else if (_wcsicmp(argv[i], L"--settings") == 0) {
@@ -350,7 +353,9 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
         }
 
         if (existing && sameExe) {
-            if (openSettingsTab >= 0) {
+            if (showWhatsNew) {
+                PostMessageW(existing, vakit::AppHost::kMsgShowWhatsNew, 0, 0);
+            } else if (openSettingsTab >= 0) {
                 PostMessageW(existing, vakit::AppHost::kMsgShowSettings, static_cast<WPARAM>(openSettingsTab), 0);
             } else if (!comLaunch && !restartedLaunch) {
                 PostMessageW(existing, vakit::AppHost::kMsgShowFlyout, 0, 0);
@@ -386,6 +391,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
     bool wantRelaunch = false;
     {
         vakit::AppHost host(settingsStore, scheduleService);
+        if (showWhatsNew) host.RequestWhatsNewOnStart();
         exitCode = host.Run();
         wantRelaunch = host.WantsRelaunchAfterUpdate();
     }

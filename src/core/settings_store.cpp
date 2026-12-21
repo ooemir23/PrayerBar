@@ -204,7 +204,7 @@ bool ParseSettingsUtf8(const std::string& raw, AppSettings& s) {
     s.fridayReminder = root.GetBool("fridayReminder", s.fridayReminder);
     s.reviewPrompted = root.GetBool("reviewPrompted", s.reviewPrompted);
     s.notifyMuteUntilMin = std::max(0, root.GetInt("notifyMuteUntilMin", 0));
-    s.fajrSound = std::clamp(root.GetInt("fajrSound", s.fajrSound), -1, 5);
+    s.fajrSound = std::clamp(root.GetInt("fajrSound", s.fajrSound), -1, 6);
     s.holidayReminders = root.GetBool("holidayReminders", s.holidayReminders);
     s.notificationsEnabled = root.GetBool("notificationsEnabled", s.notificationsEnabled);
     s.showExtraTimes = root.GetBool("showExtraTimes", s.showExtraTimes);
@@ -216,9 +216,13 @@ bool ParseSettingsUtf8(const std::string& raw, AppSettings& s) {
     s.hotkeyVk = std::clamp(root.GetInt("hotkeyVk", s.hotkeyVk), 0x08, 0xFE);
     if (s.hotkeyMods == 0) s.hotkeyMods = 0x0009;  // never register a bare key globally
     s.lastTzHash = root.GetInt("lastTzHash", s.lastTzHash);
+    s.bigReminder = root.GetBool("bigReminder", s.bigReminder);
+    readWStr("lastSeenVersion", s.lastSeenVersion);
+    s.supportPromptLastDay = std::max(0, root.GetInt("supportPromptLastDay", s.supportPromptLastDay));
+    s.supportPromptDisabled = root.GetBool("supportPromptDisabled", s.supportPromptDisabled);
 
-    s.entrySound = static_cast<NotificationSoundKind>(std::clamp(root.GetInt("entrySound", static_cast<int>(s.entrySound)), 0, 5));
-    s.preNotifySound = static_cast<NotificationSoundKind>(std::clamp(root.GetInt("preNotifySound", static_cast<int>(s.preNotifySound)), 0, 5));
+    s.entrySound = static_cast<NotificationSoundKind>(std::clamp(root.GetInt("entrySound", static_cast<int>(s.entrySound)), 0, 6));
+    s.preNotifySound = static_cast<NotificationSoundKind>(std::clamp(root.GetInt("preNotifySound", static_cast<int>(s.preNotifySound)), 0, 6));
     readWStr("customSoundPath", s.customSoundPath);
     s.soundVolumePercent = std::clamp(root.GetInt("soundVolumePercent", s.soundVolumePercent), 0, 100);
 
@@ -318,6 +322,10 @@ std::string SerializeSettingsUtf8(const AppSettings& s) {
     root.Set("hotkeyMods", JsonValue::MakeInt(s.hotkeyMods));
     root.Set("hotkeyVk", JsonValue::MakeInt(s.hotkeyVk));
     root.Set("lastTzHash", JsonValue::MakeInt(s.lastTzHash));
+    root.Set("bigReminder", JsonValue::MakeBool(s.bigReminder));
+    root.Set("lastSeenVersion", JsonValue::MakeString(WideToUtf8(s.lastSeenVersion)));
+    root.Set("supportPromptLastDay", JsonValue::MakeInt(s.supportPromptLastDay));
+    root.Set("supportPromptDisabled", JsonValue::MakeBool(s.supportPromptDisabled));
 
     root.Set("entrySound", JsonValue::MakeInt(static_cast<int>(s.entrySound)));
     root.Set("preNotifySound", JsonValue::MakeInt(static_cast<int>(s.preNotifySound)));

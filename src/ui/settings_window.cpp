@@ -2,6 +2,7 @@
 #include "gdiplus_flat.h"
 #include "taskbar_renderer.h"
 #include "theme_palette.h"
+#include "app_links.h"
 #include "../core/city_catalog.h"
 #include "../core/commercial_config.h"
 #include "../core/formatter.h"
@@ -32,34 +33,6 @@ namespace {
 constexpr wchar_t kSettingsClassName[] = L"PrayerBarSettingsWindow";
 constexpr UINT_PTR kTimerWorldwideCitySearch = 1;
 
-enum class DonateCurrency { Try, Usd };
-
-DonateCurrency DetectDonateCurrency(AppLanguage effectiveLang) {
-    wchar_t iso[8]{};
-    GEOID geo = GetUserGeoID(GEOCLASS_NATION);
-    if (geo != GEOID_NOT_AVAILABLE && GetGeoInfoW(geo, GEO_ISO2, iso, 8, 0) > 0) {
-        return (wcscmp(iso, L"TR") == 0) ? DonateCurrency::Try : DonateCurrency::Usd;
-    }
-    return (effectiveLang == AppLanguage::Turkish) ? DonateCurrency::Try : DonateCurrency::Usd;
-}
-
-const wchar_t* LanguageIsoCode(AppLanguage lang) {
-    switch (lang) {
-        case AppLanguage::Turkish:    return L"tr";
-        case AppLanguage::English:    return L"en";
-        case AppLanguage::Arabic:     return L"ar";
-        case AppLanguage::German:     return L"de";
-        case AppLanguage::French:     return L"fr";
-        case AppLanguage::Indonesian: return L"id";
-        case AppLanguage::Urdu:       return L"ur";
-        case AppLanguage::Bengali:    return L"bn";
-        case AppLanguage::Malay:      return L"ms";
-        case AppLanguage::Persian:    return L"fa";
-        case AppLanguage::Russian:    return L"ru";
-        case AppLanguage::Spanish:    return L"es";
-        default:                      return L"en";
-    }
-}
 constexpr int kSidebarW = 214;
 constexpr int kContentX = 232;
 constexpr int kContentW = 720;
@@ -155,6 +128,8 @@ enum CtrlId : WORD {
     IDC_HOTKEY_CHK = 449,
     IDC_HOTKEY_BTN = 450,
     IDC_NOTIFY_ALL_CHK = 451,
+    IDC_BIG_REMINDER_CHK = 452,
+    IDC_TRY_BIG_REMINDER_BTN = 453,
 
     // Tab 4 (Dil & Sistem)
     IDC_LANG_COMBO = 500,
@@ -212,7 +187,7 @@ std::vector<CardBox> GetCardsForTab(int tab) {
     switch (tab) {
         case 0: return {{kContentX, 118, kContentW, 248}, {kContentX, 378, kContentW, 366}};
         case 1: return {{kContentX, 118, kContentW, 278}, {kContentX, 406, kContentW, 340}};
-        case 2: return {{kContentX, 118, kContentW, 276}, {kContentX, 404, kContentW, 284}};
+        case 2: return {{kContentX, 118, kContentW, 276}, {kContentX, 404, kContentW, 340}};
         case 3: return {{kContentX, 118, kContentW, 274}, {kContentX, 402, kContentW, 298}};
         case 4: return {{kContentX, 118, kContentW, 60},  {kContentX, 188, kContentW, 296}, {kContentX, 494, kContentW, 206}};
         case 5: return {{kContentX, 118, kContentW, 58},  {kContentX, 188, 353, 304}, {kContentX + 367, 188, 353, 304}, {kContentX, 504, kContentW, 190}};
@@ -738,12 +713,8 @@ void SettingsWindow::CreateControls() {
     AnnotateAccessible(donateBtn_, ROLE_SYSTEM_LINK, STATE_SYSTEM_FOCUSABLE);
 
     DonateCurrency dCur = DetectDonateCurrency(ResolveEffectiveLanguage(lang));
-    const wchar_t* donateLabels[3]{};
-    if (dCur == DonateCurrency::Try) {
-        donateLabels[0] = L"50 \u20BA"; donateLabels[1] = L"100 \u20BA"; donateLabels[2] = L"250 \u20BA";
-    } else {
-        donateLabels[0] = L"$3"; donateLabels[1] = L"$5"; donateLabels[2] = L"$10";
-    }
+    const wchar_t* donateLabels[3] = {
+        DonateAmountLabel(dCur, 0), DonateAmountLabel(dCur, 1), DonateAmountLabel(dCur, 2)};
     static constexpr int kDonateX[3] = {12, 77, 143};
     static constexpr int kDonateW[3] = {59, 60, 59};
     for (int i = 0; i < 3; ++i) {
@@ -925,6 +896,8 @@ void SettingsWindow::CreateControls() {
     makeBtn(2, IDC_TEST_PRE_BTN,   kL + 170, 636, 162, 32, Tr(lang, StrId::BtnTestPre));
     makeBtn(2, IDC_STOP_SOUND_BTN, kL + 340, 636, 146, 32, Tr(lang, StrId::BtnStopSound));
     makeBtn(2, IDC_TEST_NOTIF_BTN, kL + 494, 636, 190, 32, Tr(lang, StrId::BtnTestNotif));
+    bigReminderChk_ = makeChk(2, IDC_BIG_REMINDER_CHK, kL, 690, 470, 26, Tr(lang, StrId::ChkBigReminder), true);
+    makeBtn(2, IDC_TRY_BIG_REMINDER_BTN, kL + 494, 687, 190, 32, Tr(lang, StrId::BtnTryBigReminder));
 
     // ==================== TAB 3: ÖZELLİKLER ====================
     auto feature = [&](WORD id, int y, StrId title, StrId desc, bool hasDesc) -> HWND {
@@ -1154,6 +1127,7 @@ void SettingsWindow::PopulateAllValues() {
         {static_cast<int>(NotificationSoundKind::WarmBell),    Tr(lang, StrId::SoundBell)},
         {static_cast<int>(NotificationSoundKind::AdhanShort),  Tr(lang, StrId::SoundAdhanShort)},
         {static_cast<int>(NotificationSoundKind::AdhanMakkah), Tr(lang, StrId::SoundAdhanMakkah)},
+        {static_cast<int>(NotificationSoundKind::AdhanMalaysia), Tr(lang, StrId::SoundAdhanMalaysia)},
         {static_cast<int>(NotificationSoundKind::CustomFile),  Tr(lang, StrId::SoundCustom)}
     };
     fillCombo(entrySoundCombo_, soundItems);
@@ -1172,6 +1146,7 @@ void SettingsWindow::PopulateAllValues() {
     SetWindowTextW(volumeLabel_, volBuf);
 
     SetFluentCheck(IDC_QUIET_FULLSCREEN_CHK, quietFullscreenChk_, settings_.quietDuringFullscreen);
+    SetFluentCheck(IDC_BIG_REMINDER_CHK, bigReminderChk_, settings_.bigReminder);
     SetFluentCheck(IDC_KERAHAT_CHK, kerahatChk_, settings_.showKerahatIndicator);
     SetFluentCheck(IDC_RAMADAN_CHK, ramadanChk_, settings_.ramadanIftarSahurMode);
     SetFluentCheck(IDC_FRIDAY_CHK, fridayChk_, settings_.fridayReminder);
@@ -2221,31 +2196,17 @@ void SettingsWindow::HandleCommand(WORD id, WORD code, HWND ctrl) {
 
     if (id == IDC_DONATE_BTN && code == BN_CLICKED) {
         DonateCurrency dCur = DetectDonateCurrency(ResolveEffectiveLanguage(settings_.language));
-        const wchar_t* url = (dCur == DonateCurrency::Try)
-            ? commercial::kKreosusDonateUri
-            : commercial::kKreosusDonateUsdUri;
-        ShellExecuteW(hwnd_, L"open", url, nullptr, nullptr, SW_SHOWNORMAL);
+        ShellExecuteW(hwnd_, L"open", DonatePageUri(dCur), nullptr, nullptr, SW_SHOWNORMAL);
         return;
     }
     if (id >= IDC_DONATE_25_BTN && id <= IDC_DONATE_100_BTN && code == BN_CLICKED) {
         DonateCurrency dCur = DetectDonateCurrency(ResolveEffectiveLanguage(settings_.language));
-        const wchar_t* uris[3]{};
-        if (dCur == DonateCurrency::Try) {
-            uris[0] = commercial::kKreosusDonate50TryUri;
-            uris[1] = commercial::kKreosusDonate100TryUri;
-            uris[2] = commercial::kKreosusDonate250TryUri;
-        } else {
-            uris[0] = commercial::kKreosusDonate3UsdUri;
-            uris[1] = commercial::kKreosusDonate5UsdUri;
-            uris[2] = commercial::kKreosusDonate10UsdUri;
-        }
-        ShellExecuteW(hwnd_, L"open", uris[id - IDC_DONATE_25_BTN], nullptr, nullptr, SW_SHOWNORMAL);
+        ShellExecuteW(hwnd_, L"open", DonateAmountUri(dCur, id - IDC_DONATE_25_BTN), nullptr, nullptr, SW_SHOWNORMAL);
         return;
     }
 
     if (id == IDC_FEEDBACK_BTN && code == BN_CLICKED) {
-        std::wstring url = std::wstring(commercial::kFeedbackFormUri) + L"?v=" + commercial::kAppVersionW +
-            L"&lang=" + LanguageIsoCode(ResolveEffectiveLanguage(settings_.language));
+        std::wstring url = FeedbackFormUrl(ResolveEffectiveLanguage(settings_.language));
         ShellExecuteW(hwnd_, L"open", url.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
         return;
     }
@@ -2573,6 +2534,7 @@ void SettingsWindow::HandleCommand(WORD id, WORD code, HWND ctrl) {
         {IDC_TRAVEL_CHK, &AppSettings::travelMode},
         {IDC_TRACKING_CHK, &AppSettings::prayerTracking},
         {IDC_TOAST_CHK, &AppSettings::modernToasts},
+        {IDC_BIG_REMINDER_CHK, &AppSettings::bigReminder},
         {IDC_HOTKEY_CHK, &AppSettings::globalHotkey},
     };
     for (const auto& t : kFeatureToggles) {
@@ -2627,6 +2589,10 @@ void SettingsWindow::HandleCommand(WORD id, WORD code, HWND ctrl) {
                 Tr(settings_.language, StrId::TestNotifBody),
                 playAudio);
         }
+        return;
+    }
+    if (id == IDC_TRY_BIG_REMINDER_BTN && code == BN_CLICKED) {
+        if (onPreviewBigReminder_) onPreviewBigReminder_();
         return;
     }
     if (id == IDC_QUIET_FULLSCREEN_CHK && code == BN_CLICKED) {

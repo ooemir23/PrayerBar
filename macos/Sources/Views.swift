@@ -249,6 +249,7 @@ struct AlertsView: View {
                 Text(L("Sıcak çan")).tag("bell")
                 Text(L("Kısa ezan")).tag("adhan_short")
                 Text(L("Mekke ezanı")).tag("adhan_makkah")
+                Text(L("Malezya ezanı")).tag("adhan_malaysia")
                 Text(L("Özel dosya")).tag("custom")
                 Text(L("Sessiz")).tag("none")
             }

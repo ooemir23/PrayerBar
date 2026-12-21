@@ -1,8 +1,10 @@
 #include "app_host.h"
+#include "app_links.h"
 #include "gdiplus_flat.h"
 #include "../core/commercial_config.h"
 #include "../core/formatter.h"
 #include "../core/i18n.h"
+#include "../core/support_prompt.h"
 #include "../core/utf_util.h"
 #include "../platform/audio_player.h"
 #include "../platform/theme_utils.h"
@@ -25,6 +27,10 @@ namespace {
 constexpr int kBalloonNone = 0;
 constexpr int kBalloonReview = 1;
 constexpr int kBalloonLocation = 2;
+constexpr int kBalloonSupport = 3;
+constexpr WPARAM kSupportActionDonate = 1;
+constexpr WPARAM kSupportActionDone = 2;
+constexpr WPARAM kSupportActionOpen = 3;
 constexpr int kHotkeyId = 1;
 constexpr UINT_PTR kTimerTickId = 1;
 constexpr UINT_PTR kTimerWatchdogId = 2;
@@ -33,6 +39,7 @@ constexpr UINT_PTR kTimerTrayNotifCleanupId = 4;
 constexpr UINT_PTR kTimerAutoLocRetryId = 5;
 constexpr UINT_PTR kTimerStoreUpdateCheckId = 6;
 constexpr UINT_PTR kTimerStartupSettleId = 7;
+constexpr UINT_PTR kTimerWhatsNewId = 8;
 
 RECT FallbackAnchorNearCursor() {
     POINT pt{};
@@ -48,12 +55,16 @@ AppHost::AppHost(SettingsStore& settingsStore, ScheduleService& scheduleService)
       settings_(settingsStore.Load()) {
 
     taskbarCreatedMsg_ = RegisterWindowMessageW(L"TaskbarCreated");
+    // A fresh install has no settings file yet; "What's new" is only for people updating.
+    hadSettingsFile_ = GetFileAttributesW(settingsStore.SettingsPath().c_str()) != INVALID_FILE_ATTRIBUTES;
 }
 
 AppHost::~AppHost() {
     shuttingDown_ = true;
     UnregisterWidgetProvider();
     AudioPlayer::Stop();
+    bigReminder_.reset();
+    whatsNewWindow_.reset();
     settingsWindow_.reset();
     proWindow_.reset();
     imsakiyeWindow_.reset();
@@ -69,6 +80,7 @@ AppHost::~AppHost() {
         KillTimer(hostHwnd_, kTimerAutoLocRetryId);
         KillTimer(hostHwnd_, kTimerStoreUpdateCheckId);
         KillTimer(hostHwnd_, kTimerStartupSettleId);
+        KillTimer(hostHwnd_, kTimerWhatsNewId);
         DestroyWindow(hostHwnd_);
         hostHwnd_ = nullptr;
     }
@@ -135,7 +147,7 @@ int AppHost::Run() {
             TriggerBackgroundRefresh();
         },
         [this]() {
-            settings_ = settingsStore_.Load();
+            ReloadSettingsFromStore();
             if (settingsWindow_ && settingsWindow_->IsOpen()) {
                 settingsWindow_->SyncNotificationControls();
                 settingsWindow_->RefreshPreviewAndMemory();
@@ -147,7 +159,7 @@ int AppHost::Run() {
         scheduleService_,
         licenseManager_,
         [this]() {
-            settings_ = settingsStore_.Load();
+            ReloadSettingsFromStore();
             OnSettingsChanged();
         },
         [this](const std::wstring& title, const std::wstring& body, bool hasAudio) {
@@ -162,6 +174,10 @@ int AppHost::Run() {
             if (imsakiyeWindow_) imsakiyeWindow_->RefreshIfOpen();
             if (proWindow_) proWindow_->RefreshThemeOrLanguage();
         });
+
+    settingsWindow_->SetPreviewBigReminderCallback([this]() { PreviewBigReminder(); });
+    whatsNewWindow_ = std::make_unique<WhatsNewWindow>(settingsStore_, licenseManager_);
+    bigReminder_ = std::make_unique<BigReminderOverlay>();
 
     bandWindow_->SetCallbacks(
         [this](RECT anchor) { ToggleFlyout(anchor); },
@@ -233,6 +249,12 @@ int AppHost::Run() {
         });
 
     ApplyHotkey();
+    if (forceWhatsNew_ || ShouldShowWhatsNew(settings_.lastSeenVersion, commercial::kAppVersionW, hadSettingsFile_)) {
+        SetTimer(hostHwnd_, kTimerWhatsNewId, forceWhatsNew_ ? 1500 : 4000, nullptr);
+    } else if (settings_.lastSeenVersion != commercial::kAppVersionW) {
+        settings_.lastSeenVersion = commercial::kAppVersionW;  // fresh install: nothing to announce
+        settingsStore_.Save(settings_);
+    }
     CheckTimeZoneChange();
     RefreshTick(false);
     StartStartupSettleSequence();
@@ -294,6 +316,77 @@ void AppHost::OnSettingsChanged() {
     if (flyoutWindow_) flyoutWindow_->RefreshView();
     if (imsakiyeWindow_) imsakiyeWindow_->RefreshIfOpen();
     if (proWindow_) proWindow_->RefreshThemeOrLanguage();
+}
+
+void AppHost::ReloadSettingsFromStore() {
+    AppSettings fresh = settingsStore_.Load();
+    if (KeepAppManagedFields(fresh, settings_)) settingsStore_.Save(fresh);
+    settings_ = fresh;
+}
+
+void AppHost::ShowWhatsNewNow() {
+    forceWhatsNew_ = false;
+    if (!whatsNewWindow_) return;
+    whatsNewWindow_->OpenOrFocus();
+    bool changed = false;
+    if (settings_.lastSeenVersion != commercial::kAppVersionW) {
+        settings_.lastSeenVersion = commercial::kAppVersionW;
+        changed = true;
+    }
+    // The screen already asks for support; hold the reminder toast back for a while.
+    int today = static_cast<int>(ScheduleService::GetCurrentLocalDateTime().date.ToEpochDays());
+    if (settings_.supportPromptLastDay < today) {
+        settings_.supportPromptLastDay = today;
+        changed = true;
+    }
+    if (changed) settingsStore_.Save(settings_);
+}
+
+void AppHost::ShowBigReminder(PrayerKind kind, const LocalDateTime& entry, int totalSeconds) {
+    if (!bigReminder_) return;
+    HWND h = hostHwnd_;
+    bigReminder_->Show(settings_, kind, entry, totalSeconds, [h]() {
+        // Closing the reminder also silences its sound.
+        if (AudioPlayer::IsPlaying()) AudioPlayer::Stop();
+        if (h) PostMessageW(h, kMsgScheduleRefreshed, 0, 0);
+    });
+}
+
+void AppHost::PreviewBigReminder() {
+    LocalDateTime now = ScheduleService::GetCurrentLocalDateTime();
+    PrayerCountdownState st = scheduleService_.ComputeState(now, settings_);
+    int lead = settings_.alerts.GetRule(st.nextPrayer).preNotifyMinutes;
+    ShowBigReminder(st.nextPrayer, st.nextPrayerDateTime, (lead > 0 ? lead : 15) * 60);
+}
+
+void AppHost::MaybeShowSupportPrompt(const LocalDateTime& now, const PrayerCountdownState& state) {
+    int64_t today = now.date.ToEpochDays();
+    int64_t nowSec = now.ToEpochSeconds();
+    if (!ShouldShowSupportPrompt(settings_, licenseManager_.GetStatus().tier, today,
+                                 licenseManager_.FirstLaunchEpochDays(), now.hour,
+                                 state.nextPrayerDateTime.ToEpochSeconds() - nowSec,
+                                 nowSec - state.previousPrayerDateTime.ToEpochSeconds())) {
+        return;
+    }
+    if ((whatsNewWindow_ && whatsNewWindow_->IsOpen()) || (bigReminder_ && bigReminder_->IsOpen())) return;
+
+    settings_.supportPromptLastDay = static_cast<int>(today);
+    settingsStore_.Save(settings_);
+
+    AppLanguage lang = ResolveEffectiveLanguage(settings_.language);
+    std::wstring title = Tr(lang, StrId::SupportToastTitle);
+    std::wstring body = Tr(lang, StrId::SupportToastBody);
+    HWND h = hostHwnd_;
+    bool shown = settings_.modernToasts && ShowActionToast(
+        title, body, L"open",
+        {{Tr(lang, StrId::SupportToastDonate), L"donate"}, {Tr(lang, StrId::SupportToastAlready), L"supported"}},
+        [h](const std::wstring& arg) {
+            WPARAM action = (arg == L"donate") ? kSupportActionDonate
+                          : (arg == L"supported") ? kSupportActionDone
+                          : kSupportActionOpen;
+            PostMessageW(h, kMsgSupportAction, action, 0);
+        });
+    if (!shown) ShowActionBalloon(title, body, kBalloonSupport);
 }
 
 void AppHost::ShowUserNotification(const std::wstring& title, const std::wstring& body, bool silent, bool hasAudio) {
@@ -511,6 +604,9 @@ void AppHost::EvaluateNotifications(const LocalDateTime& now, const PrayerCountd
                         FormatNotificationPreBody(c.kind, hhmm, settings_.cityName, settings_),
                         settings_.preNotifySound,
                         rule.playSound);
+                    if (settings_.bigReminder && !quietActive) {
+                        ShowBigReminder(c.kind, c.entryDt, rule.preNotifyMinutes * 60);
+                    }
                 }
             }
         }
@@ -575,6 +671,7 @@ void AppHost::EvaluateNotifications(const LocalDateTime& now, const PrayerCountd
     }
 
     // One-time Store rating ask after a week of use, daytime only, never while gaming/presenting.
+    bool askedReview = false;
     if (!settings_.reviewPrompted && !quietActive && IsPackagedApp() && trayHost_ &&
         now.hour >= 10 && now.hour < 21 &&
         today.ToEpochDays() - licenseManager_.FirstLaunchEpochDays() >= 7) {
@@ -582,7 +679,11 @@ void AppHost::EvaluateNotifications(const LocalDateTime& now, const PrayerCountd
         settingsStore_.Save(settings_);
         AppLanguage lang = ResolveEffectiveLanguage(settings_.language);
         ShowActionBalloon(Tr(lang, StrId::NotifReviewTitle), Tr(lang, StrId::NotifReviewBody), kBalloonReview);
+        askedReview = true;
     }
+
+    // "Please support" reminder, about twice a month, Free tier only.
+    if (!quietActive && !askedReview) MaybeShowSupportPrompt(now, state);
 }
 
 LRESULT CALLBACK AppHost::HostWndProcStatic(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
@@ -624,7 +725,8 @@ LRESULT AppHost::HostWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) 
                 bool anyWindowOpen = (flyoutWindow_ && flyoutWindow_->IsOpen()) ||
                                      (settingsWindow_ && settingsWindow_->IsOpen()) ||
                                      (imsakiyeWindow_ && imsakiyeWindow_->IsOpen()) ||
-                                     (proWindow_ && proWindow_->IsOpen());
+                                     (proWindow_ && proWindow_->IsOpen()) ||
+                                     (whatsNewWindow_ && whatsNewWindow_->IsOpen());
                 if (settings_.autoOptimizeMemory && !anyWindowOpen) {
                     scheduleService_.TrimMemoryCache(ScheduleService::GetCurrentLocalDateTime().date);
                     TrimWorkingSet();
@@ -649,6 +751,13 @@ LRESULT AppHost::HostWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) 
                             PostMessageW(host, kMsgStoreUpdateReady, 0, 0);
                         }
                     }).detach();
+                }
+            } else if (wParam == kTimerWhatsNewId) {
+                KillTimer(hWnd, kTimerWhatsNewId);
+                if (!forceWhatsNew_ && IsQuietOrFullscreenModeActive()) {
+                    SetTimer(hWnd, kTimerWhatsNewId, 60000, nullptr);  // not over a game or presentation
+                } else {
+                    ShowWhatsNewNow();
                 }
             } else if (wParam == kTimerStartupSettleId) {
                 static constexpr UINT kSettleDelaysMs[5] = {350, 1000, 2500, 5000, 10000};
@@ -676,6 +785,8 @@ LRESULT AppHost::HostWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) 
                     ShellExecuteW(hWnd, L"open", commercial::kMicrosoftStoreReviewUri, nullptr, nullptr, SW_SHOWNORMAL);
                 } else if (mouseMsg == NIN_BALLOONUSERCLICK && pendingBalloonAction_ == kBalloonLocation) {
                     if (settingsWindow_) settingsWindow_->OpenOrFocus(1);
+                } else if (mouseMsg == NIN_BALLOONUSERCLICK && pendingBalloonAction_ == kBalloonSupport) {
+                    ShowWhatsNewNow();
                 }
                 pendingBalloonAction_ = kBalloonNone;
                 if (mouseMsg == NIN_BALLOONTIMEOUT) balloonStopsAudio_ = false;
@@ -700,6 +811,22 @@ LRESULT AppHost::HostWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) 
             }
             return 0;
         }
+
+        case kMsgShowWhatsNew:
+            ShowWhatsNewNow();
+            return 0;
+
+        case kMsgSupportAction:
+            if (wParam == kSupportActionDonate) {
+                DonateCurrency cur = DetectDonateCurrency(ResolveEffectiveLanguage(settings_.language));
+                ShellExecuteW(hWnd, L"open", DonatePageUri(cur), nullptr, nullptr, SW_SHOWNORMAL);
+            } else if (wParam == kSupportActionDone) {
+                settings_.supportPromptDisabled = true;
+                settingsStore_.Save(settings_);
+            } else {
+                ShowWhatsNewNow();
+            }
+            return 0;
 
         case kMsgShowSettings:
             if (settingsWindow_) settingsWindow_->OpenOrFocus(static_cast<int>(wParam));

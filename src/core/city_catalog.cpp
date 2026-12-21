@@ -148,6 +148,23 @@ const std::vector<CityLocation>& GetAllCities() {
         {L"karachi", L"Karaçi", L"Pakistan", L"PK", 24.8607, 67.0011, L"Pakistan Standard Time", L"Karachi Pakistan"},
         {L"islamabad", L"İslamabad", L"Pakistan", L"PK", 33.6844, 73.0479, L"Pakistan Standard Time", L"Islamabad Pakistan"},
         {L"kualalumpur", L"Kuala Lumpur", L"Malezya", L"MY", 3.1390, 101.6869, L"Singapore Standard Time", L"Malaysia Malezya"},
+        {L"putrajaya", L"Putrajaya", L"Malezya", L"MY", 2.9264, 101.6964, L"Singapore Standard Time", L"Malaysia Malezya"},
+        {L"shahalam", L"Shah Alam", L"Malezya", L"MY", 3.0733, 101.5185, L"Singapore Standard Time", L"Selangor Malaysia Malezya"},
+        {L"johorbahru", L"Johor Bahru", L"Malezya", L"MY", 1.4927, 103.7414, L"Singapore Standard Time", L"Johor Baharu JB Malaysia Malezya"},
+        {L"georgetown", L"George Town", L"Malezya", L"MY", 5.4141, 100.3288, L"Singapore Standard Time", L"Penang Pulau Pinang Georgetown Malaysia Malezya"},
+        {L"ipoh", L"Ipoh", L"Malezya", L"MY", 4.5975, 101.0901, L"Singapore Standard Time", L"Perak Malaysia Malezya"},
+        {L"melaka", L"Melaka", L"Malezya", L"MY", 2.1896, 102.2501, L"Singapore Standard Time", L"Malacca Malaysia Malezya"},
+        {L"seremban", L"Seremban", L"Malezya", L"MY", 2.7297, 101.9381, L"Singapore Standard Time", L"Negeri Sembilan Malaysia Malezya"},
+        {L"kuantan", L"Kuantan", L"Malezya", L"MY", 3.8077, 103.3260, L"Singapore Standard Time", L"Pahang Malaysia Malezya"},
+        {L"kotabharu", L"Kota Bharu", L"Malezya", L"MY", 6.1254, 102.2381, L"Singapore Standard Time", L"Kelantan Malaysia Malezya"},
+        {L"kualaterengganu", L"Kuala Terengganu", L"Malezya", L"MY", 5.3296, 103.1370, L"Singapore Standard Time", L"Terengganu Malaysia Malezya"},
+        {L"alorsetar", L"Alor Setar", L"Malezya", L"MY", 6.1248, 100.3678, L"Singapore Standard Time", L"Alor Star Kedah Malaysia Malezya"},
+        {L"kangar", L"Kangar", L"Malezya", L"MY", 6.4414, 100.1986, L"Singapore Standard Time", L"Perlis Malaysia Malezya"},
+        {L"kotakinabalu", L"Kota Kinabalu", L"Malezya", L"MY", 5.9804, 116.0735, L"Singapore Standard Time", L"Sabah KK Malaysia Malezya"},
+        {L"sandakan", L"Sandakan", L"Malezya", L"MY", 5.8402, 118.1179, L"Singapore Standard Time", L"Sabah Malaysia Malezya"},
+        {L"kuching", L"Kuching", L"Malezya", L"MY", 1.5533, 110.3592, L"Singapore Standard Time", L"Sarawak Malaysia Malezya"},
+        {L"miri", L"Miri", L"Malezya", L"MY", 4.3995, 113.9914, L"Singapore Standard Time", L"Sarawak Malaysia Malezya"},
+        {L"bandarseribegawan", L"Bandar Seri Begawan", L"Brunei", L"BN", 4.9031, 114.9398, L"Singapore Standard Time", L"Brunei Darussalam BSB"},
         {L"jakarta", L"Cakarta", L"Endonezya", L"ID", -6.2088, 106.8456, L"SE Asia Standard Time", L"Jakarta Indonesia Endonezya"},
         {L"singapore", L"Singapur", L"Singapur", L"SG", 1.3521, 103.8198, L"Singapore Standard Time", L"Singapore"},
         {L"tunis", L"Tunus", L"Tunus", L"TN", 36.8065, 10.1815, L"W. Central Africa Standard Time", L"Tunisia Tunis"},
@@ -242,6 +259,7 @@ std::wstring ResolveCountryCodeFromName(std::wstring_view countryName) {
     if (norm == L"bae" || norm == L"uae") return L"AE";
     if (norm == L"singapur" || norm == L"singapore") return L"SG";
     if (norm == L"malezya" || norm == L"malaysia") return L"MY";
+    if (norm == L"brunei" || norm == L"brunei darussalam") return L"BN";
     if (norm == L"endonezya" || norm == L"indonesia") return L"ID";
     if (norm == L"tunus" || norm == L"tunisia") return L"TN";
     if (norm == L"cezayir" || norm == L"algeria") return L"DZ";
